@@ -1,0 +1,2587 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#0d9488" />
+  <title>កម្មវិធីគ្រប់គ្រងគ្លីនិកទូទៅ - MediKhmer Clinic</title>
+  <!-- Google Font: Kantumruy Pro for crisp Khmer typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Kantumruy Pro"', 'sans-serif'],
+          },
+          colors: {
+            teal: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+            },
+            sky: {
+              600: '#0284c7',
+              700: '#0369a1',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Kantumruy Pro', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    /* Smooth custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Sidebar transitions */
+    .sidebar-transition { transition: width 0.25s ease, transform 0.25s ease; }
+
+    /* Print styling for invoices and lab reports */
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area {
+        position: fixed;
+        inset: 0;
+        background: #fff;
+        padding: 24px;
+        z-index: 9999;
+        width: 100%;
+      }
+      .no-print { display: none !important; }
+    }
+
+    /* Subtle animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.2s ease-out; }
+  </style>
+</head>
+<body class="antialiased selection:bg-teal-100 selection:text-teal-900">
+
+  <!-- App Shell -->
+  <div class="flex h-screen overflow-hidden">
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="mobile-overlay" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar-transition fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 shadow-sm">
+      <!-- Brand Header -->
+      <div class="h-16 px-4 flex items-center justify-between border-b border-slate-100">
+        <div class="flex items-center gap-3 overflow-hidden">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-sky-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="stethoscope" class="w-5 h-5"></i>
+          </div>
+          <div class="sidebar-label leading-tight truncate">
+            <div class="font-bold text-slate-800 text-sm">គ្លីនិក សុខភាពល្អ</div>
+            <div class="text-[11px] text-teal-600 font-medium">ប្រព័ន្ធគ្រប់គ្រងទូទៅ</div>
+          </div>
+        </div>
+        <button onclick="toggleSidebarCollapse()" class="hidden lg:flex p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600" title="បង្រួម/ពង្រីកម៉ឺនុយ">
+          <i data-lucide="panel-left-close" id="collapse-icon" class="w-4 h-4"></i>
+        </button>
+        <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav id="nav-links" class="flex-1 overflow-y-auto py-4 px-3 space-y-1"></nav>
+
+      <!-- Sidebar Footer -->
+      <div class="p-3 border-t border-slate-100">
+        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="w-9 h-9 rounded-full bg-teal-600 text-white flex items-center justify-center font-semibold text-xs shrink-0">
+            វជ
+          </div>
+          <div class="sidebar-label truncate">
+            <div class="text-xs font-semibold text-slate-800 truncate">វេជ្ជ. សុខ វិបុល</div>
+            <div class="text-[11px] text-slate-500">អ្នកគ្រប់គ្រងទូទៅ</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+      <!-- Top Header Bar -->
+      <header class="h-16 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between gap-4 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <h1 id="page-title" class="text-base lg:text-lg font-bold text-slate-800 truncate">ផ្ទាំងគ្រប់គ្រង</h1>
+            <p id="page-subtitle" class="text-[11px] text-slate-500 hidden sm:block">ទិដ្ឋភាពទូទៅនៃដំណើរការគ្លីនិកថ្ងៃនេះ</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Global Quick Search -->
+          <div class="relative hidden md:block">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="global-search" type="text" oninput="handleGlobalSearch(this.value)" placeholder="ស្វែងរកអ្នកជម្ងឺ ឬទិន្នន័យ..." class="w-56 lg:w-72 pl-9 pr-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition" />
+          </div>
+
+          <!-- Exchange Rate Badge -->
+          <div class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-xs font-medium border border-sky-100">
+            <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+            <span>$1 = 4,100 ៛</span>
+          </div>
+
+          <!-- Admin Backup / Reset Button -->
+          <button onclick="openAdminDataModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition" title="កំណត់ទិន្នន័យ និងបម្រុងទុក">
+            <i data-lucide="database" class="w-4 h-4 text-teal-600"></i>
+            <span class="hidden sm:inline">គ្រប់គ្រងទិន្នន័យ</span>
+          </button>
+
+          <!-- Notification Bell -->
+          <button onclick="showNotifications()" class="relative p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition" title="ការជូនដំណឹង">
+            <i data-lucide="bell" class="w-5 h-5"></i>
+            <span id="notif-dot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
+          </button>
+
+          <!-- User Profile -->
+          <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-teal-500 to-sky-600 text-white flex items-center justify-center text-xs font-bold">
+              សវ
+            </div>
+            <span class="hidden sm:inline text-xs font-semibold text-slate-700">វេជ្ជ. សុខ វិបុល</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic Page Container -->
+      <main id="main-content" class="flex-1 overflow-y-auto p-4 lg:p-6"></main>
+    </div>
+  </div>
+
+  <!-- Reusable Modal Overlay -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div id="modal-box" class="bg-white rounded-2xl shadow-2xl border border-slate-100 w-full max-w-2xl max-h-[90vh] flex flex-col animate-fade">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <h3 id="modal-title" class="text-base font-bold text-slate-800"></h3>
+        <button onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 overflow-y-auto flex-1"></div>
+      <div id="modal-footer" class="px-6 py-4 border-t border-slate-100 flex items-center justify-end gap-2 bg-slate-50/70 rounded-b-2xl shrink-0"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Hidden Print Area -->
+  <div id="print-area" class="hidden"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, DEFAULT STATE & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const EXCHANGE_RATE = 4100; // 1 USD = 4,100 KHR
+    const TODAY = new Date().toISOString().split('T')[0];
+    const STORAGE_KEY = 'medikhmer_clinic_system_v2';
+
+    const NAV_ITEMS = [
+      { id: 'dashboard', label: 'ផ្ទាំងគ្រប់គ្រង', icon: 'layout-dashboard', subtitle: 'ទិដ្ឋភាពទូទៅនៃដំណើរការគ្លីនិកថ្ងៃនេះ' },
+      { id: 'patients', label: 'ចុះឈ្មោះអ្នកជម្ងឺ', icon: 'users', subtitle: 'គ្រប់គ្រងព័ត៌មាន និងប្រវត្តិជំងឺអ្នកជម្ងឺ' },
+      { id: 'appointments', label: 'ការណាត់ជួប', icon: 'calendar-clock', subtitle: 'កាលវិភាគណាត់ជួបវេជ្ជបណ្ឌិត' },
+      { id: 'treatments', label: 'ការព្យាបាល', icon: 'stethoscope', subtitle: 'កំណត់ត្រាពិគ្រោះជំងឺ និងវេជ្ជបញ្ជា (EMR)' },
+      { id: 'billing', label: 'វិក្កយបត្រ', icon: 'receipt', subtitle: 'ការទូទាត់ប្រាក់ និងចេញវិក្កយបត្រ' },
+      { id: 'staff', label: 'បុគ្គលិក', icon: 'user-cog', subtitle: 'បញ្ជីវេជ្ជបណ្ឌិត និងបុគ្គលិកគ្លីនិក' },
+      { id: 'laboratory', label: 'មន្ទីរពិសោធន៍', icon: 'flask-conical', subtitle: 'សំណើពិនិត្យ លទ្ធផល និងគ្រប់គ្រងបញ្ជីតេស្ត' },
+      { id: 'pharmacy', label: 'ឱសថស្ថាន', icon: 'pill', subtitle: 'បញ្ជីថ្នាំ និងការបើកថ្នាំតាមវេជ្ជបញ្ជា' },
+      { id: 'inventory', label: 'ស្តុក', icon: 'boxes', subtitle: 'គ្រប់គ្រងស្តុកថ្នាំ និងសម្ភារៈពេទ្យ' },
+    ];
+
+    /**
+     * Generates clean default initial data for the clinic management system.
+     */
+    function createDefaultState() {
+      return {
+        currentPage: 'dashboard',
+        sidebarCollapsed: false,
+        searchQuery: '',
+        filters: {
+          patientGender: 'ទាំងអស់',
+          patientTag: 'ទាំងអស់',
+          appointmentStatus: 'ទាំងអស់',
+          appointmentDate: '',
+          invoiceStatus: 'ទាំងអស់',
+          labStatus: 'ទាំងអស់',
+          staffRole: 'ទាំងអស់',
+          inventoryCategory: 'ទាំងអស់',
+        },
+        // Administrator-customizable configuration across all 8 modules
+        adminConfig: {
+          patientTags: ['ទូទៅ', 'VIP', 'កុមារ', 'មនុស្សចាស់', 'ស្ត្រីមានផ្ទៃពោះ'],
+          customPatientFields: ['លេខអត្តសញ្ញាណប័ណ្ណ/បណ្ណសមធម៌'],
+          appointmentTypes: ['ពិគ្រោះជំងឺទូទៅ', 'ឈឺក្បាល និងក្តៅខ្លួន', 'តាមដានសម្ពាធឈាម', 'ក្អក និងតឹងច្រមុះ', 'ពិនិត្យជាតិស្ករប្រចាំខែ', 'ចាក់ថ្នាំបង្ការ'],
+          treatmentTemplates: [
+            { id: 'TPL-01', name: 'រលាកបំពង់កស្រួចស្រាវ (Acute Pharyngitis)', plan: 'សម្រាកឱ្យបានគ្រប់គ្រាន់ ផឹកទឹកក្តៅឧណ្ហៗ និងប្រើថ្នាំតាមវេជ្ជបញ្ជា', fee: 10 },
+            { id: 'TPL-02', name: 'តាមដានជំងឺលើសសម្ពាធឈាម', plan: 'កាត់បន្ថយជាតិប្រៃ ហាត់ប្រាណស្រាល និងលេបថ្នាំទៀងទាត់', fee: 12 },
+            { id: 'TPL-03', name: 'រលាកក្រពះពោះវៀនស្រាល', plan: 'តមអាហារហឹរ ជូរ គ្រឿងស្រវឹង និងពិសាអាហារទៀងម៉ោង', fee: 10 },
+          ],
+          paymentMethods: ['សាច់ប្រាក់ (USD / KHR)', 'ABA Pay / KHQR', 'Wing / ACLEDA', 'ធានារ៉ាប់រងសុខភាព'],
+          discountPresets: [0, 1, 2, 5],
+          staffRoles: ['វេជ្ជបណ្ឌិត', 'គិលានុបដ្ឋាយិកា', 'ឱសថការី', 'អ្នកបច្ចេកទេសមន្ទីរពិសោធន៍', 'បុគ្គលិកទទួលភ្ញៀវ'],
+          staffDepartments: ['ផ្នែកពិនិត្យជំងឺទូទៅ', 'ផ្នែកកុមារ', 'ផ្នែកមន្ទីរពិសោធន៍', 'ផ្នែកឱសថស្ថាន', 'ផ្នែកទទួលភ្ញៀវ'],
+          dosageForms: ['គ្រាប់ថ្នាំ (Tablet)', 'គ្រាប់កន្សោម (Capsule)', 'ទឹកស៊ីរ៉ូ (Syrup)', 'ថ្នាំចាក់ (Injection)', 'ថ្នាំលាប / ក្រែម (Cream/Ointment)'],
+          inventoryCategories: ['ឱសថ', 'សម្ភារៈពេទ្យ', 'សារធាតុមន្ទីរពិសោធន៍'],
+          inventoryUnits: ['បន្ទះ', 'ប្រអប់', 'ដប', 'ដើម', 'កញ្ចប់', 'បំពង់'],
+        },
+        // Custom Lab Test Catalog managed by administrators
+        labCatalog: [
+          { id: 'TEST-01', name: 'ជាតិស្ករក្នុងឈាម (Fasting Blood Sugar - FBS)', category: 'គីមីឈាម', sampleType: 'ឈាម (Serum/Plasma)', unit: 'mg/dL', refRange: '70 - 110 mg/dL', price: 5 },
+          { id: 'TEST-02', name: 'តេស្តឈាមទូទៅ (Complete Blood Count - CBC)', category: 'វិទ្យាឈាម', sampleType: 'ឈាមពេញ (EDTA)', unit: '10³/µL', refRange: 'WBC: 4.5 - 11.0', price: 10 },
+          { id: 'TEST-03', name: 'តេស្តទឹកនោម (Urinalysis)', category: 'ទឹកនោម', sampleType: 'ទឹកនោម', unit: 'qualitative', refRange: 'Negative / Normal', price: 6 },
+          { id: 'TEST-04', name: 'តេស្តមុខងារថ្លើម (Liver Function Test - LFT)', category: 'គីមីឈាម', sampleType: 'ឈាម (Serum)', unit: 'U/L', refRange: '0 - 40 U/L', price: 12 },
+          { id: 'TEST-05', name: 'តេស្តតម្រងនោម (Kidney Function - Creatinine)', category: 'គីមីឈាម', sampleType: 'ឈាម (Serum)', unit: 'mg/dL', refRange: '0.7 - 1.3 mg/dL', price: 8 },
+        ],
+        // Core Entities
+        patients: [
+          { id: 'HN-001', name: 'សុខ ចាន់ដា', gender: 'ស្រី', dob: '1992-05-14', age: 34, phone: '012 345 678', address: 'សង្កាត់ស្ទឹងមានជ័យ ខណ្ឌមានជ័យ ភ្នំពេញ', bloodType: 'O+', allergies: 'គ្មាន', history: 'ធ្លាប់រលាកក្រពះស្រាល', tag: 'ទូទៅ', customValues: { 'លេខអត្តសញ្ញាណប័ណ្ណ/បណ្ណសមធម៌': 'ID-01928374' }, regDate: '2026-11-10' },
+          { id: 'HN-002', name: 'ចាន់ វិសាល', gender: 'ប្រុស', dob: '1985-08-22', age: 41, phone: '098 765 432', address: 'សង្កាត់បឹងកេងកង១ ខណ្ឌបឹងកេងកង ភ្នំពេញ', bloodType: 'A+', allergies: 'ថ្នាំ Penicillin', history: 'លើសសម្ពាធឈាមកម្រិតស្រាល', tag: 'VIP', customValues: {}, regDate: '2026-11-18' },
+          { id: 'HN-003', name: 'កែវ ស្រីនិច', gender: 'ស្រី', dob: '1998-02-03', age: 28, phone: '077 223 344', address: 'សង្កាត់ទួលទំពូង ខណ្ឌចំការមន ភ្នំពេញ', bloodType: 'B+', allergies: 'គ្មាន', history: 'គ្មាន', tag: 'ទូទៅ', customValues: {}, regDate: '2026-12-01' },
+          { id: 'HN-004', name: 'ហេង សុវណ្ណ', gender: 'ប្រុស', dob: '1970-11-12', age: 56, phone: '015 889 900', address: 'សង្កាត់ចាក់អង្រែលើ ខណ្ឌមានជ័យ ភ្នំពេញ', bloodType: 'AB+', allergies: 'គ្មាន', history: 'ទឹកនោមផ្អែមប្រភេទ២', tag: 'មនុស្សចាស់', customValues: {}, regDate: '2026-12-05' },
+          { id: 'HN-005', name: 'លីម មុនីរ័ត្ន', gender: 'ស្រី', dob: '2016-07-19', age: 10, phone: '089 556 677', address: 'សង្កាត់ភ្នំពេញថ្មី ខណ្ឌសែនសុខ ភ្នំពេញ', bloodType: 'O-', allergies: 'អាហារសមុទ្រ', history: 'ហឺតស្រាល', tag: 'កុមារ', customValues: {}, regDate: TODAY },
+        ],
+        staff: [
+          { id: 'ST-01', name: 'វេជ្ជ. សុខ វិបុល', role: 'វេជ្ជបណ្ឌិត', department: 'ផ្នែកពិនិត្យជំងឺទូទៅ', specialty: 'វេជ្ជសាស្ត្រទូទៅ', phone: '012 900 101', shift: 'ព្រឹក (07:30-16:30)', status: 'សកម្ម' },
+          { id: 'ST-02', name: 'វេជ្ជ. ជា សុភា', role: 'វេជ្ជបណ្ឌិត', department: 'ផ្នែកកុមារ', specialty: 'កុមារវិទ្យា', phone: '011 900 102', shift: 'រសៀល (13:00-20:00)', status: 'សកម្ម' },
+          { id: 'ST-03', name: 'គិលានុបដ្ឋាយិកា ម៉េង ធីតា', role: 'គិលានុបដ្ឋាយិកា', department: 'ផ្នែកពិនិត្យជំងឺទូទៅ', specialty: 'ថែទាំទូទៅ', phone: '097 900 103', shift: 'ព្រឹក (07:30-16:30)', status: 'សកម្ម' },
+          { id: 'ST-04', name: 'ឱសថការី នួន រតនា', role: 'ឱសថការី', department: 'ផ្នែកឱសថស្ថាន', specialty: 'គ្រប់គ្រងឱសថ', phone: '070 900 104', shift: 'ពេញម៉ោង', status: 'សកម្ម' },
+          { id: 'ST-05', name: 'អ្នកបច្ចេកទេស ផន សុខជា', role: 'អ្នកបច្ចេកទេសមន្ទីរពិសោធន៍', department: 'ផ្នែកមន្ទីរពិសោធន៍', specialty: 'វិភាគឈាម និងទឹកនោម', phone: '088 900 105', shift: 'ព្រឹក (07:30-16:30)', status: 'សកម្ម' },
+          { id: 'ST-06', name: 'កញ្ញា ស៊ុន ម៉ាលី', role: 'បុគ្គលិកទទួលភ្ញៀវ', department: 'ផ្នែកទទួលភ្ញៀវ', specialty: 'សេវាកម្មអតិថិជន', phone: '016 900 106', shift: 'ព្រឹក (07:30-16:30)', status: 'ឈប់សម្រាក' },
+        ],
+        appointments: [
+          { id: 'AP-001', patientId: 'HN-001', doctorId: 'ST-01', date: TODAY, time: '08:30', appointmentType: 'ឈឺក្បាល និងក្តៅខ្លួន', reason: 'ឈឺក្បាល និងក្តៅខ្លួន', status: 'រង់ចាំ' },
+          { id: 'AP-002', patientId: 'HN-002', doctorId: 'ST-01', date: TODAY, time: '09:30', appointmentType: 'តាមដានសម្ពាធឈាម', reason: 'តាមដានសម្ពាធឈាម', status: 'កំពុងពិនិត្យ' },
+          { id: 'AP-003', patientId: 'HN-005', doctorId: 'ST-02', date: TODAY, time: '10:15', appointmentType: 'ក្អក និងតឹងច្រមុះ', reason: 'ក្អក និងតឹងច្រមុះ', status: 'រង់ចាំ' },
+          { id: 'AP-004', patientId: 'HN-004', doctorId: 'ST-01', date: TODAY, time: '14:00', appointmentType: 'ពិនិត្យជាតិស្ករប្រចាំខែ', reason: 'ពិនិត្យជាតិស្ករប្រចាំខែ', status: 'បានបញ្ចប់' },
+        ],
+        inventory: [
+          { id: 'INV-001', name: 'Paracetamol 500mg', category: 'ឱសថ', dosageForm: 'គ្រាប់ថ្នាំ (Tablet)', unit: 'បន្ទះ', qty: 120, minQty: 30, buyPrice: 0.4, sellPrice: 0.75, expiry: '2027-08-15', dosage: '១គ្រាប់ ៣ដង/ថ្ងៃ ក្រោយបាយ' },
+          { id: 'INV-002', name: 'Amoxicillin 500mg', category: 'ឱសថ', dosageForm: 'គ្រាប់កន្សោម (Capsule)', unit: 'បន្ទះ', qty: 18, minQty: 25, buyPrice: 1.2, sellPrice: 2.00, expiry: '2027-01-10', dosage: '១គ្រាប់ ៣ដង/ថ្ងៃ រយៈពេល៥ថ្ងៃ' },
+          { id: 'INV-003', name: 'Omeprazole 20mg', category: 'ឱសថ', dosageForm: 'គ្រាប់កន្សោម (Capsule)', unit: 'បន្ទះ', qty: 65, minQty: 20, buyPrice: 1.0, sellPrice: 1.75, expiry: '2027-11-20', dosage: '១គ្រាប់ មុនបាយព្រឹក' },
+          { id: 'INV-004', name: 'Cetirizine 10mg', category: 'ឱសថ', dosageForm: 'គ្រាប់ថ្នាំ (Tablet)', unit: 'បន្ទះ', qty: 80, minQty: 20, buyPrice: 0.6, sellPrice: 1.20, expiry: '2028-03-01', dosage: '១គ្រាប់ ពេលល្ងាច' },
+          { id: 'INV-005', name: 'Vitamin C 500mg', category: 'ឱសថ', dosageForm: 'គ្រាប់ថ្នាំ (Tablet)', unit: 'ប្រអប់', qty: 12, minQty: 15, buyPrice: 2.5, sellPrice: 4.00, expiry: '2027-06-30', dosage: '១គ្រាប់/ថ្ងៃ' },
+          { id: 'INV-006', name: 'សឺរ៉ាំង 5ml (Syringe)', category: 'សម្ភារៈពេទ្យ', dosageForm: '', unit: 'ដើម', qty: 240, minQty: 100, buyPrice: 0.08, sellPrice: 0.25, expiry: '2029-01-01', dosage: '' },
+          { id: 'INV-007', name: 'ស្រោមដៃពេទ្យ (Gloves)', category: 'សម្ភារៈពេទ្យ', dosageForm: '', unit: 'ប្រអប់', qty: 8, minQty: 10, buyPrice: 4.5, sellPrice: 7.00, expiry: '2028-05-01', dosage: '' },
+          { id: 'INV-008', name: 'ទឹកយ៉ា CBC Reagent', category: 'សារធាតុមន្ទីរពិសោធន៍', dosageForm: '', unit: 'ដប', qty: 3, minQty: 4, buyPrice: 25, sellPrice: 0, expiry: '2027-01-05', dosage: '' },
+        ],
+        stockLogs: [
+          { id: 'LOG-1', itemId: 'INV-001', type: 'នាំចូល', qty: 50, date: TODAY, note: 'បន្ថែមស្តុកប្រចាំសប្តាហ៍' },
+          { id: 'LOG-2', itemId: 'INV-002', type: 'នាំចេញ', qty: 10, date: TODAY, note: 'បើកជូនអ្នកជម្ងឺ' },
+        ],
+        treatments: [
+          {
+            id: 'TR-001',
+            patientId: 'HN-001',
+            doctorId: 'ST-01',
+            date: TODAY,
+            vitals: { bp: '120/80', temp: '37.8', pulse: '82', weight: '54' },
+            complaint: 'ឈឺក្បាល ឈឺក និងក្តៅខ្លួន២ថ្ងៃ',
+            diagnosis: 'រលាកបំពង់កស្រួចស្រាវ (Acute Pharyngitis)',
+            plan: 'សម្រាកឱ្យបានគ្រប់គ្រាន់ ផឹកទឹកក្តៅឧណ្ហៗ និងប្រើថ្នាំតាមវេជ្ជបញ្ជា',
+            notes: 'ត្រលប់មកពិនិត្យឡើងវិញបើមិនធូរស្បើយក្នុងរយៈពេល៣ថ្ងៃ',
+            fee: 10,
+            prescription: [
+              { itemId: 'INV-001', name: 'Paracetamol 500mg', qty: 2, dosage: '១គ្រាប់ ៣ដង/ថ្ងៃ' },
+              { itemId: 'INV-002', name: 'Amoxicillin 500mg', qty: 1, dosage: '១គ្រាប់ ៣ដង/ថ្ងៃ' },
+            ],
+            dispensed: false,
+          },
+          {
+            id: 'TR-002',
+            patientId: 'HN-004',
+            doctorId: 'ST-01',
+            date: TODAY,
+            vitals: { bp: '135/85', temp: '36.6', pulse: '76', weight: '68' },
+            complaint: 'ពិនិត្យតាមដានសុខភាពប្រចាំខែ',
+            diagnosis: 'ទឹកនោមផ្អែមប្រភេទ២ (គ្រប់គ្រងបានល្អ)',
+            plan: 'បន្តការតមអាហារផ្អែម និងធ្វើតេស្តជាតិស្ករ',
+            notes: '',
+            fee: 10,
+            prescription: [
+              { itemId: 'INV-003', name: 'Omeprazole 20mg', qty: 1, dosage: '១គ្រាប់ មុនបាយព្រឹក' },
+            ],
+            dispensed: true,
+          },
+        ],
+        invoices: [
+          {
+            id: 'INV-2026-001',
+            patientId: 'HN-004',
+            date: TODAY,
+            paymentMethod: 'ABA Pay / KHQR',
+            items: [
+              { desc: 'ថ្លៃពិគ្រោះជំងឺ', qty: 1, price: 10 },
+              { desc: 'ជាតិស្ករក្នុងឈាម (Fasting Blood Sugar - FBS)', qty: 1, price: 5 },
+              { desc: 'ថ្នាំ Omeprazole 20mg', qty: 1, price: 1.75 },
+            ],
+            discount: 0,
+            status: 'បានបង់',
+          },
+          {
+            id: 'INV-2026-002',
+            patientId: 'HN-001',
+            date: TODAY,
+            paymentMethod: 'សាច់ប្រាក់ (USD / KHR)',
+            items: [
+              { desc: 'ថ្លៃពិគ្រោះជំងឺ', qty: 1, price: 10 },
+              { desc: 'ថ្នាំ Paracetamol 500mg', qty: 2, price: 0.75 },
+              { desc: 'ថ្នាំ Amoxicillin 500mg', qty: 1, price: 2.00 },
+            ],
+            discount: 1,
+            status: 'មិនទាន់បង់',
+          },
+        ],
+        labOrders: [
+          { id: 'LAB-001', testId: 'TEST-01', patientId: 'HN-004', testName: 'ជាតិស្ករក្នុងឈាម (Fasting Blood Sugar - FBS)', orderDate: TODAY, status: 'មានលទ្ធផល', result: '108 mg/dL', refRange: '70 - 110 mg/dL', note: 'ធម្មតា', price: 5 },
+          { id: 'LAB-002', testId: 'TEST-02', patientId: 'HN-001', testName: 'តេស្តឈាមទូទៅ (Complete Blood Count - CBC)', orderDate: TODAY, status: 'កំពុងវិភាគ', result: '', refRange: 'WBC: 4.5 - 11.0', note: '', price: 10 },
+          { id: 'LAB-003', testId: 'TEST-05', patientId: 'HN-002', testName: 'តេស្តតម្រងនោម (Kidney Function - Creatinine)', orderDate: TODAY, status: 'រង់ចាំយកសំណាក', result: '', refRange: '0.7 - 1.3 mg/dL', note: '', price: 8 },
+        ],
+      };
+    }
+
+    /**
+     * Loads state from localStorage with safe fallback and deep merge for nested configs.
+     */
+    function loadPersistedState() {
+      const def = createDefaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return def;
+        const parsed = JSON.parse(raw);
+        return {
+          ...def,
+          ...parsed,
+          filters: { ...def.filters, ...(parsed.filters || {}) },
+          adminConfig: { ...def.adminConfig, ...(parsed.adminConfig || {}) },
+        };
+      } catch (err) {
+        console.error('Error loading persisted state:', err);
+        return def;
+      }
+    }
+
+    const state = loadPersistedState();
+
+    /**
+     * Automatically saves current application state to localStorage.
+     */
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          currentPage: state.currentPage,
+          sidebarCollapsed: state.sidebarCollapsed,
+          filters: state.filters,
+          adminConfig: state.adminConfig,
+          labCatalog: state.labCatalog,
+          patients: state.patients,
+          staff: state.staff,
+          appointments: state.appointments,
+          inventory: state.inventory,
+          stockLogs: state.stockLogs,
+          treatments: state.treatments,
+          invoices: state.invoices,
+          labOrders: state.labOrders,
+        }));
+      } catch (err) {
+        console.error('Error saving state to localStorage:', err);
+        toast('មិនអាចរក្សាទុកក្នុង localStorage បានទេ', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 2. DATA BACKUP, IMPORT & FACTORY RESET
+    // =========================================================================
+    function openAdminDataModal() {
+      const summary = {
+        patients: state.patients.length,
+        appointments: state.appointments.length,
+        treatments: state.treatments.length,
+        invoices: state.invoices.length,
+        labCatalog: state.labCatalog.length,
+        inventory: state.inventory.length,
+      };
+      openModal('គ្រប់គ្រងទិន្នន័យ បម្រុងទុក និងកំណត់ឡើងវិញ', `
+        <div class="space-y-4 text-sm">
+          <div class="p-3.5 rounded-xl bg-teal-50 border border-teal-100 text-xs text-teal-900">
+            ប្រព័ន្ធរក្សាទុកទិន្នន័យដោយស្វ័យប្រវត្តិក្នុង Browser (<b>localStorage</b>) ដើម្បីរក្សាទិន្នន័យឱ្យនៅដដែលបន្ទាប់ពី reload ទំព័រ ឬបន្ថែមទៅលើ Home Screen។
+            <div class="mt-2 font-mono text-[11px] text-teal-800 bg-white/70 p-2 rounded-lg">${JSON.stringify(summary)}</div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button onclick="exportBackupJSON()" class="p-3.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-semibold text-xs flex items-center justify-center gap-2 transition">
+              <i data-lucide="download" class="w-4 h-4"></i> ទាញយកទិន្នន័យ (Export JSON)
+            </button>
+            <label class="p-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition">
+              <i data-lucide="upload" class="w-4 h-4"></i> នាំចូលទិន្នន័យ (Import JSON)
+              <input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden" />
+            </label>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100">
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">កំណត់រោងចក្រឡើងវិញ (Factory Reset) — វាយពាក្យ <b>RESET</b> ដើម្បីបញ្ជាក់</label>
+            <div class="flex gap-2">
+              <input id="reset-confirm-input" type="text" placeholder="វាយពាក្យ RESET" class="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-rose-500" />
+              <button onclick="resetFactoryData()" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-xl transition">កំណត់ឡើងវិញ</button>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function exportBackupJSON() {
+      try {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          version: '2.0',
+          data: state,
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `clinic-backup-${TODAY}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast('បានទាញយកឯកសារបម្រុងទុក JSON រួចរាល់');
+      } catch (err) {
+        toast('មានបញ្ហាក្នុងការទាញយក JSON', 'error');
+      }
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const imported = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+          const fresh = createDefaultState();
+          Object.assign(state, {
+            ...fresh,
+            ...imported,
+            filters: { ...fresh.filters, ...(imported.filters || {}) },
+            adminConfig: { ...fresh.adminConfig, ...(imported.adminConfig || {}) },
+          });
+          saveState();
+          closeModal();
+          navigate(state.currentPage || 'dashboard');
+          toast('បាននាំចូលទិន្នន័យ JSON ជោគជ័យ');
+        } catch (err) {
+          toast('ឯកសារ JSON មិនត្រឹមត្រូវ ឬខូចទ្រង់ទ្រាយ', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetFactoryData() {
+      const inp = document.getElementById('reset-confirm-input');
+      if (!inp || inp.value.trim() !== 'RESET') {
+        toast('សូមវាយពាក្យ RESET ឱ្យត្រឹមត្រូវដើម្បីបញ្ជាក់', 'error');
+        return;
+      }
+      localStorage.removeItem(STORAGE_KEY);
+      const fresh = createDefaultState();
+      Object.assign(state, fresh);
+      saveState();
+      closeModal();
+      navigate('dashboard');
+      toast('បានកំណត់ទិន្នន័យរោងចក្រឡើងវិញជោគជ័យ');
+    }
+
+    // =========================================================================
+    // 3. HELPERS & UI UTILITIES
+    // =========================================================================
+    const fmtUSD = (n) => `$${Number(n || 0).toFixed(2)}`;
+    const fmtKHR = (n) => `${Math.round(Number(n || 0) * EXCHANGE_RATE).toLocaleString('en-US')} ៛`;
+    const getPatient = (id) => state.patients.find(p => p.id === id) || { name: 'មិនស្គាល់', id: '-', phone: '-' };
+    const getStaff = (id) => state.staff.find(s => s.id === id) || { name: 'មិនស្គាល់' };
+    const calcInvoiceTotal = (inv) => {
+      const sub = (inv.items || []).reduce((s, i) => s + (Number(i.qty) * Number(i.price)), 0);
+      const disc = Number(inv.discount || 0);
+      return { sub, disc, total: Math.max(0, sub - disc) };
+    };
+    const isLowStock = (item) => Number(item.qty) <= Number(item.minQty);
+    const isExpiringSoon = (expiry) => {
+      if (!expiry) return false;
+      const diff = (new Date(expiry) - new Date()) / (1000 * 60 * 60 * 24);
+      return diff <= 60;
+    };
+    const genId = (prefix, list) => `${prefix}-${String(list.length + 1).padStart(3, '0')}`;
+
+    function badge(text, color = 'slate') {
+      const map = {
+        teal: 'bg-teal-50 text-teal-700 border-teal-200',
+        sky: 'bg-sky-50 text-sky-700 border-sky-200',
+        amber: 'bg-amber-50 text-amber-700 border-amber-200',
+        rose: 'bg-rose-50 text-rose-700 border-rose-200',
+        emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        slate: 'bg-slate-100 text-slate-600 border-slate-200',
+      };
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${map[color] || map.slate}">${text}</span>`;
+    }
+
+    function statusBadge(status) {
+      const colors = {
+        'រង់ចាំ': 'amber', 'កំពុងពិនិត្យ': 'sky', 'បានបញ្ចប់': 'emerald', 'បានលុបចោល': 'rose',
+        'បានបង់': 'emerald', 'មិនទាន់បង់': 'rose', 'បង់ខ្លះ': 'amber',
+        'សកម្ម': 'emerald', 'ឈប់សម្រាក': 'slate',
+        'រង់ចាំយកសំណាក': 'amber', 'កំពុងវិភាគ': 'sky', 'មានលទ្ធផល': 'emerald',
+      };
+      return badge(status, colors[status] || 'slate');
+    }
+
+    function toast(msg, type = 'success') {
+      const el = document.createElement('div');
+      const bg = type === 'success' ? 'bg-teal-600' : type === 'error' ? 'bg-rose-600' : 'bg-sky-600';
+      el.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 pointer-events-auto animate-fade`;
+      el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${msg}</span>`;
+      document.getElementById('toast-container').appendChild(el);
+      lucide.createIcons();
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 2800);
+    }
+
+    function openModal(title, bodyHTML, footerHTML = '', maxWidth = 'max-w-2xl') {
+      const box = document.getElementById('modal-box');
+      box.className = `bg-white rounded-2xl shadow-2xl border border-slate-100 w-full ${maxWidth} max-h-[90vh] flex flex-col animate-fade`;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHTML;
+      document.getElementById('modal-footer').innerHTML = footerHTML || `<button onclick="closeModal()" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">បិទ</button>`;
+      const bd = document.getElementById('modal-backdrop');
+      bd.classList.remove('hidden');
+      bd.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const bd = document.getElementById('modal-backdrop');
+      bd.classList.add('hidden');
+      bd.classList.remove('flex');
+    }
+
+    function printHTML(html) {
+      const pa = document.getElementById('print-area');
+      pa.innerHTML = html;
+      pa.classList.remove('hidden');
+      window.print();
+      setTimeout(() => pa.classList.add('hidden'), 500);
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & SHELL CONTROLS
+    // =========================================================================
+    function renderNav() {
+      const nav = document.getElementById('nav-links');
+      nav.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.currentPage === item.id;
+        return `
+          <button onclick="navigate('${item.id}')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition ${
+            active
+              ? 'bg-gradient-to-r from-teal-600 to-teal-500 text-white shadow-sm'
+              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+          }" title="${item.label}">
+            <i data-lucide="${item.icon}" class="w-5 h-5 shrink-0"></i>
+            <span class="sidebar-label truncate">${item.label}</span>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function navigate(page) {
+      state.currentPage = page;
+      saveState();
+      const info = NAV_ITEMS.find(i => i.id === page) || NAV_ITEMS[0];
+      document.getElementById('page-title').textContent = info.label;
+      document.getElementById('page-subtitle').textContent = info.subtitle;
+      renderNav();
+      renderPage();
+      toggleMobileSidebar(false);
+    }
+
+    function toggleSidebarCollapse() {
+      state.sidebarCollapsed = !state.sidebarCollapsed;
+      saveState();
+      applySidebarCollapse();
+    }
+
+    function applySidebarCollapse() {
+      const sb = document.getElementById('sidebar');
+      const labels = document.querySelectorAll('.sidebar-label');
+      const icon = document.getElementById('collapse-icon');
+      if (state.sidebarCollapsed) {
+        sb.classList.remove('w-64');
+        sb.classList.add('w-20');
+        labels.forEach(l => l.classList.add('hidden'));
+        if (icon) icon.setAttribute('data-lucide', 'panel-left-open');
+      } else {
+        sb.classList.add('w-64');
+        sb.classList.remove('w-20');
+        labels.forEach(l => l.classList.remove('hidden'));
+        if (icon) icon.setAttribute('data-lucide', 'panel-left-close');
+      }
+      lucide.createIcons();
+    }
+
+    function toggleMobileSidebar(show) {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('mobile-overlay');
+      if (show) {
+        sb.classList.remove('-translate-x-full');
+        ov.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        ov.classList.add('hidden');
+      }
+    }
+
+    function handleGlobalSearch(val) {
+      state.searchQuery = val.trim().toLowerCase();
+      renderPage();
+    }
+
+    function showNotifications() {
+      const lowItems = state.inventory.filter(isLowStock);
+      const pendingLabs = state.labOrders.filter(l => l.status !== 'មានលទ្ធផល');
+      const body = `
+        <div class="space-y-3">
+          ${lowItems.length ? `
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-100">
+              <div class="text-xs font-bold text-rose-700 mb-1">ទំនិញជិតអស់ពីស្តុក (${lowItems.length})</div>
+              <ul class="text-xs text-rose-600 space-y-1 list-disc list-inside">
+                ${lowItems.map(i => `<li>${i.name} — នៅសល់ ${i.qty} ${i.unit}</li>`).join('')}
+              </ul>
+            </div>` : ''}
+          ${pendingLabs.length ? `
+            <div class="p-3 rounded-xl bg-sky-50 border border-sky-100">
+              <div class="text-xs font-bold text-sky-700 mb-1">សំណើមន្ទីរពិសោធន៍កំពុងរង់ចាំ (${pendingLabs.length})</div>
+              <ul class="text-xs text-sky-700 space-y-1 list-disc list-inside">
+                ${pendingLabs.map(l => `<li>${l.testName} (${getPatient(l.patientId).name})</li>`).join('')}
+              </ul>
+            </div>` : ''}
+          ${!lowItems.length && !pendingLabs.length ? `<div class="text-center text-sm text-slate-500 py-6">មិនមានការជូនដំណឹងថ្មីទេ</div>` : ''}
+        </div>
+      `;
+      openModal('ការជូនដំណឹងសំខាន់ៗ', body);
+    }
+
+    // =========================================================================
+    // 5. PAGE RENDERERS & MODULE CUSTOM ADMIN MANAGERS
+    // =========================================================================
+    function renderPage() {
+      const main = document.getElementById('main-content');
+      switch (state.currentPage) {
+        case 'dashboard': main.innerHTML = renderDashboard(); break;
+        case 'patients': main.innerHTML = renderPatients(); break;
+        case 'appointments': main.innerHTML = renderAppointments(); break;
+        case 'treatments': main.innerHTML = renderTreatments(); break;
+        case 'billing': main.innerHTML = renderBilling(); break;
+        case 'staff': main.innerHTML = renderStaff(); break;
+        case 'laboratory': main.innerHTML = renderLaboratory(); break;
+        case 'pharmacy': main.innerHTML = renderPharmacy(); break;
+        case 'inventory': main.innerHTML = renderInventory(); break;
+        default: main.innerHTML = renderDashboard();
+      }
+      lucide.createIcons();
+    }
+
+    // ---------------- DASHBOARD ----------------
+    function renderDashboard() {
+      const totalPatients = state.patients.length;
+      const todayAppts = state.appointments.filter(a => a.date === TODAY).length;
+      const todayRev = state.invoices
+        .filter(i => i.date === TODAY && i.status === 'បានបង់')
+        .reduce((s, i) => s + calcInvoiceTotal(i).total, 0);
+      const lowStockCount = state.inventory.filter(isLowStock).length;
+
+      const weekly = [
+        { day: 'ច័ន្ទ', visits: 18, rev: 210 },
+        { day: 'អង្គារ', visits: 24, rev: 320 },
+        { day: 'ពុធ', visits: 15, rev: 185 },
+        { day: 'ព្រហ', visits: 28, rev: 390 },
+        { day: 'សុក្រ', visits: 22, rev: 295 },
+        { day: 'សៅរ៍', visits: 19, rev: 250 },
+        { day: 'អាទិត្យ', visits: 12, rev: 140 },
+      ];
+      const maxVisits = Math.max(...weekly.map(w => w.visits));
+
+      return `
+        <div class="space-y-6 animate-fade">
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex items-center gap-4 cursor-pointer hover:border-teal-300 transition" onclick="navigate('patients')">
+              <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                <i data-lucide="users" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <div class="text-xs font-medium text-slate-500">អ្នកជម្ងឺសរុប</div>
+                <div class="text-2xl font-bold text-slate-800">${totalPatients}</div>
+                <div class="text-[11px] text-teal-600 font-medium">ចុចដើម្បីគ្រប់គ្រងអ្នកជម្ងឺ</div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex items-center gap-4 cursor-pointer hover:border-sky-300 transition" onclick="navigate('appointments')">
+              <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                <i data-lucide="calendar-check" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <div class="text-xs font-medium text-slate-500">ការណាត់ជួបថ្ងៃនេះ</div>
+                <div class="text-2xl font-bold text-slate-800">${todayAppts}</div>
+                <div class="text-[11px] text-sky-600 font-medium">${state.appointments.filter(a => a.status === 'រង់ចាំ').length} កំពុងរង់ចាំ</div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex items-center gap-4 cursor-pointer hover:border-emerald-300 transition" onclick="navigate('billing')">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <i data-lucide="banknote" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <div class="text-xs font-medium text-slate-500">ចំណូលថ្ងៃនេះ</div>
+                <div class="text-2xl font-bold text-slate-800">${fmtUSD(todayRev)}</div>
+                <div class="text-[11px] text-emerald-600 font-medium">${fmtKHR(todayRev)}</div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex items-center gap-4 cursor-pointer hover:border-rose-300 transition" onclick="navigate('inventory')">
+              <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <div class="text-xs font-medium text-slate-500">ទំនិញជិតអស់ពីស្តុក</div>
+                <div class="text-2xl font-bold text-rose-600">${lowStockCount}</div>
+                <div class="text-[11px] text-rose-500 font-medium">ចុចដើម្បីពិនិត្យស្តុក</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts & Upcoming Appointments -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+              <div class="flex items-center justify-between mb-5">
+                <div>
+                  <h2 class="text-sm font-bold text-slate-800">ស្ថិតិអ្នកជម្ងឺមកពិនិត្យប្រចាំសប្តាហ៍</h2>
+                  <p class="text-xs text-slate-500">ចំនួនអ្នកជម្ងឺ និងចំណូលប៉ាន់ស្មាន</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 text-xs font-semibold">៧ ថ្ងៃចុងក្រោយ</span>
+              </div>
+              <div class="h-56 flex items-end justify-between gap-2 sm:gap-4 pt-4 px-2">
+                ${weekly.map(w => `
+                  <div class="flex-1 flex flex-col items-center gap-2 group">
+                    <div class="text-[11px] font-semibold text-teal-700 opacity-0 group-hover:opacity-100 transition">${w.visits} នាក់</div>
+                    <div class="w-full max-w-[44px] bg-slate-100 rounded-t-xl relative overflow-hidden" style="height: 150px;">
+                      <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-teal-600 to-sky-500 rounded-t-xl transition-all duration-500 group-hover:from-teal-500 group-hover:to-sky-400" style="height: ${Math.round((w.visits / maxVisits) * 100)}%"></div>
+                    </div>
+                    <div class="text-xs font-medium text-slate-600">${w.day}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-sm font-bold text-slate-800">ការណាត់ជួបថ្ងៃនេះ</h2>
+                <button onclick="navigate('appointments')" class="text-xs font-semibold text-teal-600 hover:underline">មើលទាំងអស់</button>
+              </div>
+              <div class="space-y-3 flex-1">
+                ${state.appointments.slice(0, 4).map(a => {
+                  const p = getPatient(a.patientId);
+                  return `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="text-sm font-semibold text-slate-800 truncate">${p.name}</div>
+                        <div class="text-[11px] text-slate-500 truncate">${a.time} • ${a.appointmentType || a.reason}</div>
+                      </div>
+                      ${statusBadge(a.status)}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Low Stock & Quick Actions -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+              <h2 class="text-sm font-bold text-slate-800 mb-3">ទំនិញជិតអស់ពីស្តុក និងជិតផុតកំណត់</h2>
+              <div class="space-y-2">
+                ${state.inventory.filter(i => isLowStock(i) || isExpiringSoon(i.expiry)).map(i => `
+                  <div class="flex items-center justify-between p-2.5 rounded-xl bg-rose-50/60 border border-rose-100">
+                    <div>
+                      <div class="text-xs font-semibold text-slate-800">${i.name}</div>
+                      <div class="text-[11px] text-slate-500">ផុតកំណត់៖ ${i.expiry}</div>
+                    </div>
+                    <div class="text-right">
+                      <div class="text-xs font-bold text-rose-600">${i.qty} ${i.unit}</div>
+                      ${isLowStock(i) ? badge('ជិតអស់', 'rose') : badge('ជិតផុតកំណត់', 'amber')}
+                    </div>
+                  </div>
+                `).join('') || '<p class="text-xs text-slate-500">ស្តុកមានគ្រប់គ្រាន់</p>'}
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+              <h2 class="text-sm font-bold text-slate-800 mb-3">សកម្មភាពរហ័ស</h2>
+              <div class="grid grid-cols-2 gap-3">
+                <button onclick="openPatientModal()" class="p-3.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-100 flex items-center gap-2.5 text-xs font-semibold transition">
+                  <i data-lucide="user-plus" class="w-4 h-4"></i> ចុះឈ្មោះអ្នកជម្ងឺថ្មី
+                </button>
+                <button onclick="openAppointmentModal()" class="p-3.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-100 flex items-center gap-2.5 text-xs font-semibold transition">
+                  <i data-lucide="calendar-plus" class="w-4 h-4"></i> បង្កើតការណាត់ជួប
+                </button>
+                <button onclick="openTreatmentModal()" class="p-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-100 flex items-center gap-2.5 text-xs font-semibold transition">
+                  <i data-lucide="file-plus-2" class="w-4 h-4"></i> កត់ត្រាការព្យាបាល
+                </button>
+                <button onclick="openInvoiceModal()" class="p-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-100 flex items-center gap-2.5 text-xs font-semibold transition">
+                  <i data-lucide="receipt" class="w-4 h-4"></i> បង្កើតវិក្កយបត្រ
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------------- 1. PATIENTS ----------------
+    function renderPatients() {
+      const q = state.searchQuery;
+      const gf = state.filters.patientGender;
+      const tf = state.filters.patientTag;
+      const list = state.patients.filter(p => {
+        const matchQ = !q || p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q) || p.phone.includes(q);
+        const matchG = gf === 'ទាំងអស់' || p.gender === gf;
+        const matchT = tf === 'ទាំងអស់' || (p.tag || 'ទូទៅ') === tf;
+        return matchQ && matchG && matchT;
+      });
+
+      return `
+        <div class="space-y-4 animate-fade">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <select onchange="state.filters.patientGender=this.value;saveState();renderPage()" class="px-3 py-2 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500">
+                <option value="ទាំងអស់" ${gf==='ទាំងអស់'?'selected':''}>ភេទ៖ ទាំងអស់</option>
+                <option value="ប្រុស" ${gf==='ប្រុស'?'selected':''}>ប្រុស</option>
+                <option value="ស្រី" ${gf==='ស្រី'?'selected':''}>ស្រី</option>
+              </select>
+              <select onchange="state.filters.patientTag=this.value;saveState();renderPage()" class="px-3 py-2 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500">
+                <option value="ទាំងអស់" ${tf==='ទាំងអស់'?'selected':''}>ប្រភេទអ្នកជម្ងឺ៖ ទាំងអស់</option>
+                ${state.adminConfig.patientTags.map(t => `<option value="${t}" ${tf===t?'selected':''}>${t}</option>`).join('')}
+              </select>
+              <span class="text-xs text-slate-500">សរុប៖ <b>${list.length}</b> នាក់</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openPatientAdminModal()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4 text-teal-600"></i> គ្រប់គ្រងប្រភេទអ្នកជម្ងឺ
+              </button>
+              <button onclick="openPatientModal()" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl flex items-center gap-2 shadow-sm transition">
+                <i data-lucide="user-plus" class="w-4 h-4"></i> ចុះឈ្មោះអ្នកជម្ងឺថ្មី
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                  <tr>
+                    <th class="px-4 py-3">លេខ HN</th>
+                    <th class="px-4 py-3">ឈ្មោះអ្នកជម្ងឺ</th>
+                    <th class="px-4 py-3">ប្រភេទ</th>
+                    <th class="px-4 py-3">ភេទ</th>
+                    <th class="px-4 py-3">អាយុ</th>
+                    <th class="px-4 py-3">លេខទូរស័ព្ទ</th>
+                    <th class="px-4 py-3">ប្រភេទឈាម</th>
+                    <th class="px-4 py-3">ថ្ងៃចុះឈ្មោះ</th>
+                    <th class="px-4 py-3 text-right">សកម្មភាព</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${list.map(p => `
+                    <tr class="hover:bg-slate-50/80 transition">
+                      <td class="px-4 py-3 font-semibold text-teal-700 text-xs">${p.id}</td>
+                      <td class="px-4 py-3 font-medium text-slate-800">${p.name}</td>
+                      <td class="px-4 py-3">${badge(p.tag || 'ទូទៅ', p.tag === 'VIP' ? 'sky' : 'slate')}</td>
+                      <td class="px-4 py-3 text-xs text-slate-600">${p.gender}</td>
+                      <td class="px-4 py-3 text-xs text-slate-600">${p.age} ឆ្នាំ</td>
+                      <td class="px-4 py-3 text-xs text-slate-600">${p.phone}</td>
+                      <td class="px-4 py-3">${badge(p.bloodType, 'rose')}</td>
+                      <td class="px-4 py-3 text-xs text-slate-500">${p.regDate}</td>
+                      <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
+                        <button onclick="viewPatient('${p.id}')" class="p-1.5 rounded-lg text-sky-600 hover:bg-sky-50" title="មើលប្រវត្តិ"><i data-lucide="eye" class="w-4 h-4"></i></button>
+                        <button onclick="openPatientModal('${p.id}')" class="p-1.5 rounded-lg text-amber-600 hover:bg-amber-50" title="កែប្រែ"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                        <button onclick="deletePatient('${p.id}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" title="លុប"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                      </td>
+                    </tr>
+                  `).join('') || `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400 text-sm">រកមិនឃើញទិន្នន័យអ្នកជម្ងឺទេ</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openPatientAdminModal() {
+      openModal('គ្រប់គ្រងប្រភេទអ្នកជម្ងឺ និងវាលព័ត៌មានបន្ថែម', `
+        <div class="space-y-5 text-sm">
+          <div>
+            <h4 class="text-xs font-bold text-slate-700 mb-2">ប្រភេទ / ក្រុមអ្នកជម្ងឺ (Patient Types/Categories)</h4>
+            <div class="flex gap-2 mb-2">
+              <input id="new-patient-tag" placeholder="បន្ថែមប្រភេទថ្មី (ឧ. បណ្ណសមធម៌)..." class="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-xs" />
+              <button onclick="addPatientTag()" class="px-3.5 py-2 bg-teal-600 text-white text-xs font-semibold rounded-xl">+ បន្ថែម</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${state.adminConfig.patientTags.map((t, idx) => `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-slate-100 text-slate-700">
+                  ${t}
+                  ${state.adminConfig.patientTags.length > 1 ? `<button onclick="removePatientTag(${idx})" class="text-rose-500 hover:text-rose-700">×</button>` : ''}
+                </span>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100">
+            <h4 class="text-xs font-bold text-slate-700 mb-2">វាលព័ត៌មានបន្ថែមក្នុងទម្រង់ចុះឈ្មោះ (Custom Fields)</h4>
+            <div class="flex gap-2 mb-2">
+              <input id="new-patient-field" placeholder="បន្ថែមវាលថ្មី (ឧ. ឈ្មោះអ្នកធានា)..." class="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-xs" />
+              <button onclick="addPatientCustomField()" class="px-3.5 py-2 bg-sky-600 text-white text-xs font-semibold rounded-xl">+ បន្ថែម</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${state.adminConfig.customPatientFields.map((f, idx) => `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-sky-50 text-sky-800 border border-sky-100">
+                  ${f}
+                  <button onclick="removePatientCustomField(${idx})" class="text-rose-500 hover:text-rose-700">×</button>
+                </span>
+              `).join('') || '<span class="text-xs text-slate-400">មិនទាន់មានវាលបន្ថែម</span>'}
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function addPatientTag() {
+      const inp = document.getElementById('new-patient-tag');
+      const v = inp.value.trim();
+      if (!v) return;
+      if (!state.adminConfig.patientTags.includes(v)) {
+        state.adminConfig.patientTags.push(v);
+        saveState();
+      }
+      inp.value = '';
+      openPatientAdminModal();
+      renderPage();
+      toast('បានបន្ថែមប្រភេទអ្នកជម្ងឺ');
+    }
+
+    function removePatientTag(idx) {
+      state.adminConfig.patientTags.splice(idx, 1);
+      saveState();
+      openPatientAdminModal();
+      renderPage();
+    }
+
+    function addPatientCustomField() {
+      const inp = document.getElementById('new-patient-field');
+      const v = inp.value.trim();
+      if (!v) return;
+      if (!state.adminConfig.customPatientFields.includes(v)) {
+        state.adminConfig.customPatientFields.push(v);
+        saveState();
+      }
+      inp.value = '';
+      openPatientAdminModal();
+      toast('បានបន្ថែមវាលព័ត៌មានអ្នកជម្ងឺ');
+    }
+
+    function removePatientCustomField(idx) {
+      state.adminConfig.customPatientFields.splice(idx, 1);
+      saveState();
+      openPatientAdminModal();
+    }
+
+    function openPatientModal(editId = null) {
+      const p = editId ? state.patients.find(x => x.id === editId) : { name: '', gender: 'ប្រុស', age: '', phone: '', address: '', bloodType: 'O+', allergies: 'គ្មាន', history: 'គ្មាន', tag: state.adminConfig.patientTags[0] || 'ទូទៅ', customValues: {} };
+      const cVals = p.customValues || {};
+      openModal(editId ? 'កែប្រែព័ត៌មានអ្នកជម្ងឺ' : 'ចុះឈ្មោះអ្នកជម្ងឺថ្មី', `
+        <form id="patient-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ឈ្មោះពេញ *</label>
+            <input name="name" required value="${p.name}" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ប្រភេទអ្នកជម្ងឺ</label>
+            <select name="tag" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+              ${state.adminConfig.patientTags.map(t => `<option ${(p.tag||'ទូទៅ')===t?'selected':''}>${t}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ភេទ</label>
+            <select name="gender" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+              <option ${p.gender==='ប្រុស'?'selected':''}>ប្រុស</option>
+              <option ${p.gender==='ស្រី'?'selected':''}>ស្រី</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">អាយុ *</label>
+            <input name="age" type="number" required value="${p.age}" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">លេខទូរស័ព្ទ *</label>
+            <input name="phone" required value="${p.phone}" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ប្រភេទឈាម</label>
+            <select name="bloodType" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+              ${['O+','O-','A+','A-','B+','B-','AB+','AB-'].map(b => `<option ${p.bloodType===b?'selected':''}>${b}</option>`).join('')}
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">អាសយដ្ឋាន</label>
+            <input name="address" value="${p.address}" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">អាឡែស៊ី</label>
+            <input name="allergies" value="${p.allergies}" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ប្រវត្តិជំងឺ</label>
+            <input name="history" value="${p.history}" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+          </div>
+          ${state.adminConfig.customPatientFields.map((field, idx) => `
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-teal-700 mb-1">${field}</label>
+              <input name="custom_${idx}" value="${cVals[field] || ''}" class="w-full px-3 py-2 border border-teal-200 bg-teal-50/30 rounded-xl" />
+            </div>
+          `).join('')}
+        </form>
+      `, `
+        <button onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">បោះបង់</button>
+        <button onclick="savePatient('${editId || ''}')" class="px-4 py-2 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl">រក្សាទុក</button>
+      `);
+    }
+
+    function savePatient(editId) {
+      const f = document.getElementById('patient-form');
+      if (!f.reportValidity()) return;
+      const rawData = Object.fromEntries(new FormData(f).entries());
+      const customValues = {};
+      state.adminConfig.customPatientFields.forEach((field, idx) => {
+        customValues[field] = rawData[`custom_${idx}`] || '';
+        delete rawData[`custom_${idx}`];
+      });
+      const data = { ...rawData, age: Number(rawData.age), customValues };
+      if (editId) {
+        const idx = state.patients.findIndex(p => p.id === editId);
+        state.patients[idx] = { ...state.patients[idx], ...data };
+        toast('បានកែប្រែព័ត៌មានអ្នកជម្ងឺជោគជ័យ');
+      } else {
+        state.patients.unshift({ id: genId('HN', state.patients), ...data, regDate: TODAY });
+        toast('បានចុះឈ្មោះអ្នកជម្ងឺថ្មីជោគជ័យ');
+      }
+      saveState();
+      closeModal();
+      renderPage();
+    }
+
+    function deletePatient(id) {
+      state.patients = state.patients.filter(p => p.id !== id);
+      saveState();
+      toast('បានលុបទិន្នន័យអ្នកជម្ងឺ', 'info');
+      renderPage();
+    }
+
+    function viewPatient(id) {
+      const p = getPatient(id);
+      const trs = state.treatments.filter(t => t.patientId === id);
+      const customEntries = Object.entries(p.customValues || {}).filter(([, v]) => v);
+      openModal(`ប្រវត្តិអ្នកជម្ងឺ — ${p.name} (${p.id})`, `
+        <div class="space-y-4 text-sm">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+            <div><span class="text-slate-500">ភេទ៖</span> <b>${p.gender}</b></div>
+            <div><span class="text-slate-500">អាយុ៖</span> <b>${p.age} ឆ្នាំ</b></div>
+            <div><span class="text-slate-500">ឈាម៖</span> <b>${p.bloodType}</b></div>
+            <div><span class="text-slate-500">ទូរស័ព្ទ៖</span> <b>${p.phone}</b></div>
+            <div class="col-span-2"><span class="text-slate-500">អាឡែស៊ី៖</span> <b class="text-rose-600">${p.allergies}</b></div>
+            <div class="col-span-2"><span class="text-slate-500">ប្រវត្តិជំងឺ៖</span> <b>${p.history}</b></div>
+            ${customEntries.map(([k, v]) => `<div class="col-span-2"><span class="text-teal-700">${k}៖</span> <b>${v}</b></div>`).join('')}
+          </div>
+          <div>
+            <h4 class="text-xs font-bold text-slate-700 mb-2">ប្រវត្តិការព្យាបាល (${trs.length})</h4>
+            <div class="space-y-2">
+              ${trs.map(t => `
+                <div class="p-3 rounded-xl border border-slate-200 bg-white">
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-bold text-teal-700">${t.date} — ${t.diagnosis}</span>
+                    <span class="text-slate-500">${getStaff(t.doctorId).name}</span>
+                  </div>
+                  <div class="text-xs text-slate-600">រោគសញ្ញា៖ ${t.complaint}</div>
+                  <div class="text-xs text-slate-500 mt-1">វេជ្ជបញ្ជា៖ ${t.prescription.map(rx => `${rx.name} (${rx.qty})`).join(', ') || 'គ្មាន'}</div>
+                </div>
+              `).join('') || '<p class="text-xs text-slate-400">មិនទាន់មានប្រវត្តិការព្យាបាលទេ</p>'}
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    // ---------------- 2. APPOINTMENTS ----------------
+    function renderAppointments() {
+      const sf = state.filters.appointmentStatus;
+      const df = state.filters.appointmentDate;
+      const q = state.searchQuery;
+      const list = state.appointments.filter(a => {
+        const pName = getPatient(a.patientId).name.toLowerCase();
+        const matchQ = !q || pName.includes(q) || (a.appointmentType || a.reason || '').toLowerCase().includes(q) || a.id.toLowerCase().includes(q);
+        const matchS = sf === 'ទាំងអស់' || a.status === sf;
+        const matchD = !df || a.date === df;
+        return matchQ && matchS && matchD;
+      });
+      return `
+        <div class="space-y-4 animate-fade">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <select onchange="state.filters.appointmentStatus=this.value;saveState();renderPage()" class="px-3 py-2 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl">
+                ${['ទាំងអស់','រង់ចាំ','កំពុងពិនិត្យ','បានបញ្ចប់','បានលុបចោល'].map(s => `<option ${sf===s?'selected':''}>${s}</option>`).join('')}
+              </select>
+              <input type="date" value="${df}" onchange="state.filters.appointmentDate=this.value;saveState();renderPage()" class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl" />
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openAppointmentTypesModal()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition">
+                <i data-lucide="list-plus" class="w-4 h-4 text-teal-600"></i> គ្រប់គ្រងប្រភេទណាត់ជួប
+              </button>
+              <button onclick="openAppointmentModal()" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl flex items-center gap-2">
+                <i data-lucide="calendar-plus" class="w-4 h-4"></i> បង្កើតការណាត់ជួប
+              </button>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                <tr>
+                  <th class="px-4 py-3">លេខកូដ</th>
+                  <th class="px-4 py-3">អ្នកជម្ងឺ</th>
+                  <th class="px-4 py-3">វេជ្ជបណ្ឌិត</th>
+                  <th class="px-4 py-3">កាលបរិច្ឆេទ/ម៉ោង</th>
+                  <th class="px-4 py-3">ប្រភេទ / មូលហេតុ</th>
+                  <th class="px-4 py-3">ស្ថានភាព</th>
+                  <th class="px-4 py-3 text-right">ប្តូរស្ថានភាព</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${list.map(a => `
+                  <tr class="hover:bg-slate-50/80">
+                    <td class="px-4 py-3 text-xs font-semibold text-teal-700">${a.id}</td>
+                    <td class="px-4 py-3 font-medium text-slate-800">${getPatient(a.patientId).name}</td>
+                    <td class="px-4 py-3 text-xs text-slate-600">${getStaff(a.doctorId).name}</td>
+                    <td class="px-4 py-3 text-xs text-slate-600">${a.date} • <b>${a.time}</b></td>
+                    <td class="px-4 py-3 text-xs text-slate-600">${badge(a.appointmentType || 'ទូទៅ', 'sky')} <span class="ml-1">${a.reason}</span></td>
+                    <td class="px-4 py-3">${statusBadge(a.status)}</td>
+                    <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
+                      <button onclick="setApptStatus('${a.id}','កំពុងពិនិត្យ')" class="px-2 py-1 text-[11px] bg-sky-50 text-sky-700 rounded-lg hover:bg-sky-100">ចូលពិនិត្យ</button>
+                      <button onclick="setApptStatus('${a.id}','បានបញ្ចប់')" class="px-2 py-1 text-[11px] bg-emerald-50 text-emerald-700 rounded-lg hover:bg-emerald-100">បញ្ចប់</button>
+                      <button onclick="setApptStatus('${a.id}','បានលុបចោល')" class="px-2 py-1 text-[11px] bg-rose-50 text-rose-700 rounded-lg hover:bg-rose-100">បោះបង់</button>
+                    </td>
+                  </tr>
+                `).join('') || `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">មិនមានការណាត់ជួបទេ</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openAppointmentTypesModal() {
+      openModal('គ្រប់គ្រងប្រភេទការណាត់ជួប (Custom Appointment Types)', `
+        <div class="space-y-4 text-sm">
+          <div class="flex gap-2">
+            <input id="new-appt-type" placeholder="បន្ថែមប្រភេទណាត់ជួបថ្មី (ឧ. ពិនិត្យអេកូសាស្ត្រ)..." class="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-xs" />
+            <button onclick="addAppointmentType()" class="px-4 py-2 bg-teal-600 text-white text-xs font-semibold rounded-xl">+ បន្ថែម</button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${state.adminConfig.appointmentTypes.map((r, idx) => `
+              <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 text-xs text-slate-700 font-medium">
+                ${r}
+                ${state.adminConfig.appointmentTypes.length > 1 ? `<button onclick="removeAppointmentType(${idx})" class="text-rose-500 hover:text-rose-700 font-bold">×</button>` : ''}
+              </span>
+            `).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    function addAppointmentType() {
+      const inp = document.getElementById('new-appt-type');
+      const v = inp.value.trim();
+      if (!v) return;
+      if (!state.adminConfig.appointmentTypes.includes(v)) {
+        state.adminConfig.appointmentTypes.push(v);
+        saveState();
+      }
+      inp.value = '';
+      openAppointmentTypesModal();
+      toast('បានបន្ថែមប្រភេទណាត់ជួប');
+    }
+
+    function removeAppointmentType(idx) {
+      state.adminConfig.appointmentTypes.splice(idx, 1);
+      saveState();
+      openAppointmentTypesModal();
+    }
+
+    function openAppointmentModal() {
+      const doctors = state.staff.filter(s => s.role === 'វេជ្ជបណ្ឌិត');
+      openModal('បង្កើតការណាត់ជួបថ្មី', `
+        <form id="appt-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">អ្នកជម្ងឺ</label>
+            <select name="patientId" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+              ${state.patients.map(p => `<option value="${p.id}">${p.id} - ${p.name}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">វេជ្ជបណ្ឌិត</label>
+            <select name="doctorId" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+              ${(doctors.length ? doctors : state.staff).map(d => `<option value="${d.id}">${d.name}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ប្រភេទការណាត់ជួប</label>
+            <select name="appointmentType" onchange="const inp=document.getElementById('appt-reason-input');if(!inp.value)inp.value=this.value" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+              ${state.adminConfig.appointmentTypes.map(r => `<option value="${r}">${r}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">កាលបរិច្ឆេទ</label>
+            <input name="date" type="date" value="${TODAY}" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ម៉ោង</label>
+            <input name="time" type="time" value="09:00" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">មូលហេតុ / រោគសញ្ញាបន្ថែម *</label>
+            <input id="appt-reason-input" name="reason" required value="${state.adminConfig.appointmentTypes[0] || ''}" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+          </div>
+        </form>
+      `, `
+        <button onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">បោះបង់</button>
+        <button onclick="saveAppointment()" class="px-4 py-2 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl">រក្សាទុក</button>
+      `);
+    }
+
+    function saveAppointment() {
+      const f = document.getElementById('appt-form');
+      if (!f.reportValidity()) return;
+      const data = Object.fromEntries(new FormData(f).entries());
+      state.appointments.unshift({ id: genId('AP', state.appointments), ...data, status: 'រង់ចាំ' });
+      saveState();
+      toast('បានបង្កើតការណាត់ជួបជោគជ័យ');
+      closeModal();
+      renderPage();
+    }
+
+    function setApptStatus(id, status) {
+      const a = state.appointments.find(x => x.id === id);
+      if (a) a.status = status;
+      saveState();
+      toast(`បានប្តូរស្ថានភាពទៅ «${status}»`);
+      renderPage();
+    }
+
+    // ---------------- 3. TREATMENTS / EMR ----------------
+    function renderTreatments() {
+      const q = state.searchQuery;
+      const list = state.treatments.filter(t => !q || getPatient(t.patientId).name.toLowerCase().includes(q) || t.diagnosis.toLowerCase().includes(q) || t.id.toLowerCase().includes(q));
+      return `
+        <div class="space-y-4 animate-fade">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs text-slate-500">កំណត់ត្រាការព្យាបាលសរុប៖ <b>${list.length}</b> ករណី</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openTreatmentTemplatesModal()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition">
+                <i data-lucide="file-cog" class="w-4 h-4 text-teal-600"></i> គ្រប់គ្រងគំរូព្យាបាល
+              </button>
+              <button onclick="openTreatmentModal()" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl flex items-center gap-2">
+                <i data-lucide="file-plus-2" class="w-4 h-4"></i> កត់ត្រាការព្យាបាលថ្មី
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            ${list.map(t => `
+              <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-sm font-bold text-slate-800">${getPatient(t.patientId).name} <span class="text-xs font-normal text-teal-600">(${t.id})</span></div>
+                    <div class="text-xs text-slate-500">${getStaff(t.doctorId).name} • ${t.date}</div>
+                  </div>
+                  ${t.dispensed ? badge('បានបើកថ្នាំ', 'emerald') : badge('រង់ចាំបើកថ្នាំ', 'amber')}
+                </div>
+                <div class="grid grid-cols-4 gap-2 text-center bg-slate-50 rounded-xl p-2.5 text-[11px]">
+                  <div><div class="text-slate-400">សម្ពាធឈាម</div><div class="font-bold text-slate-700">${t.vitals.bp}</div></div>
+                  <div><div class="text-slate-400">កម្តៅ</div><div class="font-bold text-slate-700">${t.vitals.temp}°C</div></div>
+                  <div><div class="text-slate-400">ជីពចរ</div><div class="font-bold text-slate-700">${t.vitals.pulse}</div></div>
+                  <div><div class="text-slate-400">ទម្ងន់</div><div class="font-bold text-slate-700">${t.vitals.weight} kg</div></div>
+                </div>
+                <div class="text-xs space-y-1">
+                  <div><span class="font-semibold text-slate-600">រោគសញ្ញា៖</span> ${t.complaint}</div>
+                  <div><span class="font-semibold text-slate-600">រោគវិនិច្ឆ័យ៖</span> <b class="text-teal-700">${t.diagnosis}</b></div>
+                  <div><span class="font-semibold text-slate-600">ផែនការព្យាបាល៖</span> ${t.plan}</div>
+                </div>
+                <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                  <span class="text-slate-500">វេជ្ជបញ្ជា៖ ${t.prescription.length} មុខ</span>
+                  <span class="font-bold text-slate-800">ថ្លៃពិគ្រោះ៖ ${fmtUSD(t.fee)}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openTreatmentTemplatesModal() {
+      openModal('គ្រប់គ្រងគំរូការព្យាបាល និងតម្លៃ (Custom Treatment Templates)', `
+        <div class="space-y-4 text-sm">
+          <form id="tpl-form" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="sm:col-span-2"><label class="block text-[11px] font-semibold text-slate-600 mb-1">ឈ្មោះរោគវិនិច្ឆ័យ / គំរូព្យាបាល *</label><input name="name" required class="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-xs" /></div>
+            <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">តម្លៃពិគ្រោះ ($)</label><input name="fee" type="number" step="0.5" value="10" required class="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-xs" /></div>
+            <div class="sm:col-span-3"><label class="block text-[11px] font-semibold text-slate-600 mb-1">ផែនការព្យាបាល / កំណត់ចំណាំស្តង់ដារ</label><input name="plan" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-xs" /></div>
+            <div class="sm:col-span-3 text-right">
+              <button type="button" onclick="saveTreatmentTemplate()" class="px-4 py-1.5 bg-teal-600 text-white text-xs font-semibold rounded-lg">+ បន្ថែមគំរូថ្មី</button>
+            </div>
+          </form>
+          <div class="space-y-2">
+            ${state.adminConfig.treatmentTemplates.map(tpl => `
+              <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-slate-800">${tpl.name} <span class="text-teal-600">(${fmtUSD(tpl.fee)})</span></div>
+                  <div class="text-[11px] text-slate-500">${tpl.plan || '-'}</div>
+                </div>
+                <button onclick="deleteTreatmentTemplate('${tpl.id}')" class="text-xs text-rose-600 hover:underline">លុប</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    function saveTreatmentTemplate() {
+      const f = document.getElementById('tpl-form');
+      if (!f.reportValidity()) return;
+      const d = Object.fromEntries(new FormData(f).entries());
+      state.adminConfig.treatmentTemplates.push({
+        id: genId('TPL', state.adminConfig.treatmentTemplates),
+        name: d.name.trim(),
+        plan: d.plan.trim(),
+        fee: Number(d.fee || 10),
+      });
+      saveState();
+      openTreatmentTemplatesModal();
+      toast('បានបន្ថែមគំរូព្យាបាលថ្មី');
+    }
+
+    function deleteTreatmentTemplate(id) {
+      state.adminConfig.treatmentTemplates = state.adminConfig.treatmentTemplates.filter(t => t.id !== id);
+      saveState();
+      openTreatmentTemplatesModal();
+    }
+
+    function applyTreatmentTemplate(tplId) {
+      const tpl = state.adminConfig.treatmentTemplates.find(t => t.id === tplId);
+      if (!tpl) return;
+      const form = document.getElementById('tr-form');
+      if (!form) return;
+      form.diagnosis.value = tpl.name;
+      form.plan.value = tpl.plan;
+      form.fee.value = tpl.fee;
+    }
+
+    function openTreatmentModal() {
+      const doctors = state.staff.filter(s => s.role === 'វេជ្ជបណ្ឌិត');
+      const meds = state.inventory.filter(i => i.category === 'ឱសថ');
+      openModal('កត់ត្រាការព្យាបាល និងវេជ្ជបញ្ជា', `
+        <form id="tr-form" class="space-y-3 text-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">អ្នកជម្ងឺ</label>
+              <select name="patientId" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                ${state.patients.map(p => `<option value="${p.id}">${p.id} - ${p.name}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">វេជ្ជបណ្ឌិត</label>
+              <select name="doctorId" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                ${(doctors.length ? doctors : state.staff).map(d => `<option value="${d.id}">${d.name}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-teal-50/60 border border-teal-100">
+            <label class="block text-[11px] font-bold text-teal-800 mb-1">បំពេញរហ័សពីគំរូព្យាបាល</label>
+            <select onchange="applyTreatmentTemplate(this.value)" class="w-full px-3 py-1.5 border border-teal-200 bg-white rounded-lg text-xs">
+              <option value="">-- ជ្រើសរើសគំរូព្យាបាល --</option>
+              ${state.adminConfig.treatmentTemplates.map(tpl => `<option value="${tpl.id}">${tpl.name} (${fmtUSD(tpl.fee)})</option>`).join('')}
+            </select>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div><label class="block text-[11px] text-slate-500 mb-1">សម្ពាធឈាម</label><input name="bp" value="120/80" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs" /></div>
+            <div><label class="block text-[11px] text-slate-500 mb-1">កម្តៅ (°C)</label><input name="temp" value="36.8" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs" /></div>
+            <div><label class="block text-[11px] text-slate-500 mb-1">ជីពចរ</label><input name="pulse" value="78" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs" /></div>
+            <div><label class="block text-[11px] text-slate-500 mb-1">ទម្ងន់ (kg)</label><input name="weight" value="60" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs" /></div>
+          </div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">រោគសញ្ញា (Chief Complaint) *</label><input name="complaint" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">ការធ្វើរោគវិនិច្ឆ័យ (Diagnosis) *</label><input name="diagnosis" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">ផែនការព្យាបាល</label><textarea name="plan" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-xl"></textarea></div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">បន្ថែមថ្នាំក្នុងវេជ្ជបញ្ជា</label>
+              <select name="medId" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs">
+                <option value="">-- គ្មាន --</option>
+                ${meds.map(m => `<option value="${m.id}">${m.name} (សល់ ${m.qty})</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">ចំនួន</label>
+              <input name="medQty" type="number" min="1" value="1" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs" />
+            </div>
+          </div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">ថ្លៃពិគ្រោះជំងឺ ($)</label><input name="fee" type="number" step="0.5" value="10" class="w-32 px-3 py-2 border border-slate-200 rounded-xl" /></div>
+        </form>
+      `, `
+        <button onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">បោះបង់</button>
+        <button onclick="saveTreatment()" class="px-4 py-2 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl">រក្សាទុក</button>
+      `);
+    }
+
+    function saveTreatment() {
+      const f = document.getElementById('tr-form');
+      if (!f.reportValidity()) return;
+      const d = Object.fromEntries(new FormData(f).entries());
+      const rx = [];
+      if (d.medId) {
+        const m = state.inventory.find(i => i.id === d.medId);
+        if (m) rx.push({ itemId: m.id, name: m.name, qty: Number(d.medQty || 1), dosage: m.dosage || 'តាមវេជ្ជបញ្ជា' });
+      }
+      state.treatments.unshift({
+        id: genId('TR', state.treatments),
+        patientId: d.patientId,
+        doctorId: d.doctorId,
+        date: TODAY,
+        vitals: { bp: d.bp, temp: d.temp, pulse: d.pulse, weight: d.weight },
+        complaint: d.complaint,
+        diagnosis: d.diagnosis,
+        plan: d.plan,
+        notes: '',
+        fee: Number(d.fee || 10),
+        prescription: rx,
+        dispensed: rx.length === 0,
+      });
+      saveState();
+      toast('បានរក្សាទុកកំណត់ត្រាការព្យាបាលជោគជ័យ');
+      closeModal();
+      renderPage();
+    }
+
+    // ---------------- 4. BILLING & INVOICES ----------------
+    function renderBilling() {
+      const sf = state.filters.invoiceStatus;
+      const q = state.searchQuery;
+      const list = state.invoices.filter(i => {
+        const matchQ = !q || getPatient(i.patientId).name.toLowerCase().includes(q) || i.id.toLowerCase().includes(q);
+        const matchS = sf === 'ទាំងអស់' || i.status === sf;
+        return matchQ && matchS;
+      });
+      return `
+        <div class="space-y-4 animate-fade">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <select onchange="state.filters.invoiceStatus=this.value;saveState();renderPage()" class="px-3 py-2 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl">
+              ${['ទាំងអស់','បានបង់','មិនទាន់បង់','បង់ខ្លះ'].map(s => `<option ${sf===s?'selected':''}>${s}</option>`).join('')}
+            </select>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openBillingAdminModal()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition">
+                <i data-lucide="credit-card" class="w-4 h-4 text-teal-600"></i> គ្រប់គ្រងវិធីទូទាត់ និងបញ្ចុះតម្លៃ
+              </button>
+              <button onclick="openInvoiceModal()" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl flex items-center gap-2">
+                <i data-lucide="plus" class="w-4 h-4"></i> បង្កើតវិក្កយបត្រថ្មី
+              </button>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                <tr>
+                  <th class="px-4 py-3">លេខវិក្កយបត្រ</th>
+                  <th class="px-4 py-3">អ្នកជម្ងឺ</th>
+                  <th class="px-4 py-3">វិធីទូទាត់</th>
+                  <th class="px-4 py-3">កាលបរិច្ឆេទ</th>
+                  <th class="px-4 py-3">សរុប ($)</th>
+                  <th class="px-4 py-3">សរុប (៛)</th>
+                  <th class="px-4 py-3">ស្ថានភាព</th>
+                  <th class="px-4 py-3 text-right">សកម្មភាព</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${list.map(inv => {
+                  const t = calcInvoiceTotal(inv);
+                  return `
+                    <tr class="hover:bg-slate-50/80">
+                      <td class="px-4 py-3 text-xs font-semibold text-teal-700">${inv.id}</td>
+                      <td class="px-4 py-3 font-medium text-slate-800">${getPatient(inv.patientId).name}</td>
+                      <td class="px-4 py-3 text-xs text-slate-600">${inv.paymentMethod || 'សាច់ប្រាក់'}</td>
+                      <td class="px-4 py-3 text-xs text-slate-500">${inv.date}</td>
+                      <td class="px-4 py-3 font-bold text-slate-800">${fmtUSD(t.total)}</td>
+                      <td class="px-4 py-3 text-xs text-slate-600">${fmtKHR(t.total)}</td>
+                      <td class="px-4 py-3">${statusBadge(inv.status)}</td>
+                      <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
+                        ${inv.status !== 'បានបង់' ? `<button onclick="markPaid('${inv.id}')" class="px-2.5 py-1 text-[11px] bg-emerald-50 text-emerald-700 rounded-lg hover:bg-emerald-100 font-semibold">បង់ប្រាក់</button>` : ''}
+                        <button onclick="printInvoice('${inv.id}')" class="p-1.5 rounded-lg text-sky-600 hover:bg-sky-50" title="បោះពុម្ព"><i data-lucide="printer" class="w-4 h-4"></i></button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openBillingAdminModal() {
+      openModal('គ្រប់គ្រងវិធីទូទាត់ និងច្បាប់បញ្ចុះតម្លៃ', `
+        <div class="space-y-5 text-sm">
+          <div>
+            <h4 class="text-xs font-bold text-slate-700 mb-2">វិធីទូទាត់ប្រាក់ (Payment Methods)</h4>
+            <div class="flex gap-2 mb-2">
+              <input id="new-pay-method" placeholder="បន្ថែមវិធីទូទាត់ (ឧ. Bakong / KHQR)..." class="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-xs" />
+              <button onclick="addPaymentMethod()" class="px-3.5 py-2 bg-teal-600 text-white text-xs font-semibold rounded-xl">+ បន្ថែម</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${state.adminConfig.paymentMethods.map((m, idx) => `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-slate-100 text-slate-700">
+                  ${m}
+                  ${state.adminConfig.paymentMethods.length > 1 ? `<button onclick="removePaymentMethod(${idx})" class="text-rose-500">×</button>` : ''}
+                </span>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100">
+            <h4 class="text-xs font-bold text-slate-700 mb-2">កម្រិតបញ្ចុះតម្លៃគំរូ ($)</h4>
+            <div class="flex gap-2 mb-2">
+              <input id="new-disc-preset" type="number" step="0.5" min="0" placeholder="តម្លៃបញ្ចុះ ($)..." class="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-xs" />
+              <button onclick="addDiscountPreset()" class="px-3.5 py-2 bg-sky-600 text-white text-xs font-semibold rounded-xl">+ បន្ថែម</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${state.adminConfig.discountPresets.map((d, idx) => `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-sky-50 text-sky-800 border border-sky-100">
+                  $${d}
+                  <button onclick="removeDiscountPreset(${idx})" class="text-rose-500">×</button>
+                </span>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function addPaymentMethod() {
+      const inp = document.getElementById('new-pay-method');
+      const v = inp.value.trim();
+      if (!v) return;
+      if (!state.adminConfig.paymentMethods.includes(v)) {
+        state.adminConfig.paymentMethods.push(v);
+        saveState();
+      }
+      inp.value = '';
+      openBillingAdminModal();
+      toast('បានបន្ថែមវិធីទូទាត់');
+    }
+
+    function removePaymentMethod(idx) {
+      state.adminConfig.paymentMethods.splice(idx, 1);
+      saveState();
+      openBillingAdminModal();
+    }
+
+    function addDiscountPreset() {
+      const inp = document.getElementById('new-disc-preset');
+      const num = Number(inp.value);
+      if (isNaN(num) || num < 0) return;
+      if (!state.adminConfig.discountPresets.includes(num)) {
+        state.adminConfig.discountPresets.push(num);
+        state.adminConfig.discountPresets.sort((a, b) => a - b);
+        saveState();
+      }
+      inp.value = '';
+      openBillingAdminModal();
+      toast('បានបន្ថែមកម្រិតបញ្ចុះតម្លៃ');
+    }
+
+    function removeDiscountPreset(idx) {
+      state.adminConfig.discountPresets.splice(idx, 1);
+      saveState();
+      openBillingAdminModal();
+    }
+
+    function openInvoiceModal() {
+      openModal('បង្កើតវិក្កយបត្រថ្មី', `
+        <form id="inv-form" class="space-y-3 text-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">អ្នកជម្ងឺ</label>
+              <select name="patientId" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                ${state.patients.map(p => `<option value="${p.id}">${p.id} - ${p.name}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">វិធីទូទាត់</label>
+              <select name="paymentMethod" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                ${state.adminConfig.paymentMethods.map(m => `<option>${m}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">បរិយាយសេវាកម្ម</label><input name="desc" value="ថ្លៃពិគ្រោះជំងឺ និងព្យាបាល" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">តម្លៃ ($)</label><input name="price" type="number" step="0.5" value="10" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">បញ្ចុះតម្លៃ ($)</label>
+              <div class="flex gap-1.5">
+                <input id="inv-disc-input" name="discount" type="number" step="0.5" value="0" class="w-24 px-3 py-2 border border-slate-200 rounded-xl" />
+                <select onchange="document.getElementById('inv-disc-input').value=this.value" class="flex-1 px-2 py-2 border border-slate-200 rounded-xl text-xs bg-slate-50">
+                  ${state.adminConfig.discountPresets.map(d => `<option value="${d}">បញ្ចុះ $${d}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ស្ថានភាព</label>
+              <select name="status" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                <option>បានបង់</option><option>មិនទាន់បង់</option><option>បង់ខ្លះ</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      `, `
+        <button onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">បោះបង់</button>
+        <button onclick="saveInvoice()" class="px-4 py-2 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl">រក្សាទុក</button>
+      `);
+    }
+
+    function saveInvoice() {
+      const f = document.getElementById('inv-form');
+      if (!f.reportValidity()) return;
+      const d = Object.fromEntries(new FormData(f).entries());
+      state.invoices.unshift({
+        id: `INV-2026-${String(state.invoices.length + 1).padStart(3, '0')}`,
+        patientId: d.patientId,
+        paymentMethod: d.paymentMethod || 'សាច់ប្រាក់',
+        date: TODAY,
+        items: [{ desc: d.desc, qty: 1, price: Number(d.price) }],
+        discount: Number(d.discount || 0),
+        status: d.status,
+      });
+      saveState();
+      toast('បានបង្កើតវិក្កយបត្រជោគជ័យ');
+      closeModal();
+      renderPage();
+    }
+
+    function markPaid(id) {
+      const inv = state.invoices.find(i => i.id === id);
+      if (inv) inv.status = 'បានបង់';
+      saveState();
+      toast('បានកត់ត្រាការទូទាត់ប្រាក់រួចរាល់');
+      renderPage();
+    }
+
+    function printInvoice(id) {
+      const inv = state.invoices.find(i => i.id === id);
+      const p = getPatient(inv.patientId);
+      const t = calcInvoiceTotal(inv);
+      printHTML(`
+        <div style="font-family: 'Kantumruy Pro', sans-serif; max-width: 700px; margin: auto;">
+          <div style="text-align:center; border-bottom: 2px solid #0d9488; padding-bottom: 12px; margin-bottom: 16px;">
+            <h2 style="font-size: 20px; font-weight: bold; color: #0d9488; margin: 0;">គ្លីនិក សុខភាពល្អ</h2>
+            <p style="font-size: 12px; color: #475569; margin: 4px 0 0;">វិក្កយបត្រ / RECEIPT • លេខ៖ ${inv.id}</p>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size: 13px; margin-bottom: 16px;">
+            <div><b>អ្នកជម្ងឺ៖</b> ${p.name} (${p.id})<br/><b>ទូរស័ព្ទ៖</b> ${p.phone}</div>
+            <div style="text-align:right;"><b>កាលបរិច្ឆេទ៖</b> ${inv.date}<br/><b>ស្ថានភាព៖</b> ${inv.status}</div>
+          </div>
+          <table style="width:100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px;">
+            <thead><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1; padding:8px; text-align:left;">បរិយាយ</th><th style="border:1px solid #cbd5e1; padding:8px;">ចំនួន</th><th style="border:1px solid #cbd5e1; padding:8px; text-align:right;">តម្លៃ</th><th style="border:1px solid #cbd5e1; padding:8px; text-align:right;">សរុប</th></tr></thead>
+            <tbody>
+              ${inv.items.map(i => `<tr><td style="border:1px solid #cbd5e1; padding:8px;">${i.desc}</td><td style="border:1px solid #cbd5e1; padding:8px; text-align:center;">${i.qty}</td><td style="border:1px solid #cbd5e1; padding:8px; text-align:right;">${fmtUSD(i.price)}</td><td style="border:1px solid #cbd5e1; padding:8px; text-align:right;">${fmtUSD(i.qty*i.price)}</td></tr>`).join('')}
+            </tbody>
+          </table>
+          <div style="text-align:right; font-size: 14px;">
+            <div>សរុបរង៖ <b>${fmtUSD(t.sub)}</b></div>
+            <div>បញ្ចុះតម្លៃ៖ <b>-${fmtUSD(t.disc)}</b></div>
+            <div style="font-size: 18px; color: #0d9488; margin-top: 6px;">សរុបត្រូវបង់៖ <b>${fmtUSD(t.total)} (${fmtKHR(t.total)})</b></div>
+          </div>
+        </div>
+      `);
+    }
+
+    // ---------------- 5. STAFF ----------------
+    function renderStaff() {
+      const rf = state.filters.staffRole;
+      const q = state.searchQuery;
+      const list = state.staff.filter(s => {
+        const matchQ = !q || s.name.toLowerCase().includes(q) || s.role.toLowerCase().includes(q) || (s.department || '').toLowerCase().includes(q);
+        const matchR = rf === 'ទាំងអស់' || s.role === rf;
+        return matchQ && matchR;
+      });
+      return `
+        <div class="space-y-4 animate-fade">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <select onchange="state.filters.staffRole=this.value;saveState();renderPage()" class="px-3 py-2 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl">
+              <option value="ទាំងអស់" ${rf==='ទាំងអស់'?'selected':''}>តួនាទី៖ ទាំងអស់</option>
+              ${state.adminConfig.staffRoles.map(r => `<option ${rf===r?'selected':''}>${r}</option>`).join('')}
+            </select>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openStaffAdminModal()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition">
+                <i data-lucide="briefcase" class="w-4 h-4 text-teal-600"></i> គ្រប់គ្រងតួនាទី និងផ្នែក
+              </button>
+              <button onclick="openStaffModal()" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl flex items-center gap-2">
+                <i data-lucide="user-plus" class="w-4 h-4"></i> បន្ថែមបុគ្គលិក
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            ${list.map(s => `
+              <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between gap-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-sm font-bold text-slate-800">${s.name}</div>
+                    <div class="text-xs text-teal-600 font-medium">${s.role} • ${s.department || 'ផ្នែកទូទៅ'}</div>
+                    <div class="text-[11px] text-slate-500">${s.specialty || ''}</div>
+                  </div>
+                  ${statusBadge(s.status)}
+                </div>
+                <div class="text-xs text-slate-600 space-y-1">
+                  <div>ទូរស័ព្ទ៖ <b>${s.phone}</b></div>
+                  <div>វេនធ្វើការ៖ <b>${s.shift}</b></div>
+                </div>
+                <div class="pt-2 border-t border-slate-100 flex justify-end gap-1">
+                  <button onclick="openStaffModal('${s.id}')" class="px-2.5 py-1 text-xs text-amber-600 hover:bg-amber-50 rounded-lg">កែប្រែ</button>
+                  <button onclick="deleteStaff('${s.id}')" class="px-2.5 py-1 text-xs text-rose-600 hover:bg-rose-50 rounded-lg">លុប</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openStaffAdminModal() {
+      openModal('គ្រប់គ្រងតួនាទី និងផ្នែកបុគ្គលិក', `
+        <div class="space-y-5 text-sm">
+          <div>
+            <h4 class="text-xs font-bold text-slate-700 mb-2">តួនាទីបុគ្គលិក (Roles)</h4>
+            <div class="flex gap-2 mb-2">
+              <input id="new-staff-role" placeholder="បន្ថែមតួនាទីថ្មី (ឧ. គ្រូពេទ្យធ្មេញ)..." class="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-xs" />
+              <button onclick="addStaffRole()" class="px-3.5 py-2 bg-teal-600 text-white text-xs font-semibold rounded-xl">+ បន្ថែម</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${state.adminConfig.staffRoles.map((r, idx) => `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-slate-100 text-slate-700">
+                  ${r}
+                  ${state.adminConfig.staffRoles.length > 1 ? `<button onclick="removeStaffRole(${idx})" class="text-rose-500">×</button>` : ''}
+                </span>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100">
+            <h4 class="text-xs font-bold text-slate-700 mb-2">ផ្នែក / ដេប៉ាតឺម៉ង់ (Departments)</h4>
+            <div class="flex gap-2 mb-2">
+              <input id="new-staff-dept" placeholder="បន្ថែមផ្នែកថ្មី (ឧ. ផ្នែកធ្មេញ)..." class="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-xs" />
+              <button onclick="addStaffDept()" class="px-3.5 py-2 bg-sky-600 text-white text-xs font-semibold rounded-xl">+ បន្ថែម</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${state.adminConfig.staffDepartments.map((d, idx) => `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-sky-50 text-sky-800 border border-sky-100">
+                  ${d}
+                  ${state.adminConfig.staffDepartments.length > 1 ? `<button onclick="removeStaffDept(${idx})" class="text-rose-500">×</button>` : ''}
+                </span>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function addStaffRole() {
+      const inp = document.getElementById('new-staff-role');
+      const v = inp.value.trim();
+      if (!v) return;
+      if (!state.adminConfig.staffRoles.includes(v)) {
+        state.adminConfig.staffRoles.push(v);
+        saveState();
+      }
+      inp.value = '';
+      openStaffAdminModal();
+      renderPage();
+      toast('បានបន្ថែមតួនាទីបុគ្គលិក');
+    }
+
+    function removeStaffRole(idx) {
+      state.adminConfig.staffRoles.splice(idx, 1);
+      saveState();
+      openStaffAdminModal();
+      renderPage();
+    }
+
+    function addStaffDept() {
+      const inp = document.getElementById('new-staff-dept');
+      const v = inp.value.trim();
+      if (!v) return;
+      if (!state.adminConfig.staffDepartments.includes(v)) {
+        state.adminConfig.staffDepartments.push(v);
+        saveState();
+      }
+      inp.value = '';
+      openStaffAdminModal();
+      toast('បានបន្ថែមផ្នែកបុគ្គលិក');
+    }
+
+    function removeStaffDept(idx) {
+      state.adminConfig.staffDepartments.splice(idx, 1);
+      saveState();
+      openStaffAdminModal();
+    }
+
+    function openStaffModal(editId = null) {
+      const s = editId ? state.staff.find(x => x.id === editId) : { name: '', role: state.adminConfig.staffRoles[0] || 'វេជ្ជបណ្ឌិត', department: state.adminConfig.staffDepartments[0] || 'ផ្នែកទូទៅ', specialty: '', phone: '', shift: 'ព្រឹក (07:30-16:30)', status: 'សកម្ម' };
+      openModal(editId ? 'កែប្រែព័ត៌មានបុគ្គលិក' : 'បន្ថែមបុគ្គលិកថ្មី', `
+        <form id="staff-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">ឈ្មោះ</label><input name="name" required value="${s.name}" class="w-full px-3 py-2 border border-slate-200 rounded-xl" /></div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">តួនាទី</label>
+            <select name="role" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+              ${state.adminConfig.staffRoles.map(r => `<option ${s.role===r?'selected':''}>${r}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ផ្នែក / ដេប៉ាតឺម៉ង់</label>
+            <select name="department" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+              ${state.adminConfig.staffDepartments.map(d => `<option ${(s.department||'')===d?'selected':''}>${d}</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">ឯកទេស</label><input name="specialty" value="${s.specialty}" class="w-full px-3 py-2 border border-slate-200 rounded-xl" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">លេខទូរស័ព្ទ</label><input name="phone" required value="${s.phone}" class="w-full px-3 py-2 border border-slate-200 rounded-xl" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">វេនធ្វើការ</label><input name="shift" value="${s.shift}" class="w-full px-3 py-2 border border-slate-200 rounded-xl" /></div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ស្ថានភាព</label>
+            <select name="status" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+              <option ${s.status==='សកម្ម'?'selected':''}>សកម្ម</option>
+              <option ${s.status==='ឈប់សម្រាក'?'selected':''}>ឈប់សម្រាក</option>
+            </select>
+          </div>
+        </form>
+      `, `
+        <button onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">បោះបង់</button>
+        <button onclick="saveStaff('${editId || ''}')" class="px-4 py-2 text-xs font-semibold text-white bg-teal-600 rounded-xl">រក្សាទុក</button>
+      `);
+    }
+
+    function saveStaff(editId) {
+      const f = document.getElementById('staff-form');
+      if (!f.reportValidity()) return;
+      const d = Object.fromEntries(new FormData(f).entries());
+      if (editId) {
+        const i = state.staff.findIndex(x => x.id === editId);
+        state.staff[i] = { ...state.staff[i], ...d };
+      } else {
+        state.staff.push({ id: genId('ST', state.staff), ...d });
+      }
+      saveState();
+      toast('បានរក្សាទុកទិន្នន័យបុគ្គលិកជោគជ័យ');
+      closeModal();
+      renderPage();
+    }
+
+    function deleteStaff(id) {
+      state.staff = state.staff.filter(s => s.id !== id);
+      saveState();
+      toast('បានលុបបុគ្គលិក', 'info');
+      renderPage();
+    }
+
+    // ---------------- 6. LABORATORY + CUSTOM LAB TEST MANAGER ----------------
+    function renderLaboratory() {
+      const sf = state.filters.labStatus;
+      const q = state.searchQuery;
+      const list = state.labOrders.filter(l => {
+        const matchQ = !q || getPatient(l.patientId).name.toLowerCase().includes(q) || l.testName.toLowerCase().includes(q) || l.id.toLowerCase().includes(q);
+        const matchS = sf === 'ទាំងអស់' || l.status === sf;
+        return matchQ && matchS;
+      });
+      return `
+        <div class="space-y-6 animate-fade">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <select onchange="state.filters.labStatus=this.value;saveState();renderPage()" class="px-3 py-2 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl">
+                ${['ទាំងអស់','រង់ចាំយកសំណាក','កំពុងវិភាគ','មានលទ្ធផល'].map(s => `<option ${sf===s?'selected':''}>${s}</option>`).join('')}
+              </select>
+              <span class="text-xs text-slate-500">បញ្ជីតេស្តសរុប៖ <b>${state.labCatalog.length}</b> មុខ</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openLabCatalogModal()" class="px-3.5 py-2 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition">
+                <i data-lucide="list-checks" class="w-4 h-4"></i> គ្រប់គ្រងបញ្ជីតេស្ត (${state.labCatalog.length})
+              </button>
+              <button onclick="openCustomLabTestModal()" class="px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i> + បន្ថែមតេស្តថ្មី
+              </button>
+              <button onclick="openLabOrderModal()" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl flex items-center gap-2">
+                <i data-lucide="flask-conical" class="w-4 h-4"></i> បង្កើតសំណើពិនិត្យ
+              </button>
+            </div>
+          </div>
+
+          <!-- Lab Orders Table -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                <tr>
+                  <th class="px-4 py-3">លេខកូដ</th>
+                  <th class="px-4 py-3">អ្នកជម្ងឺ</th>
+                  <th class="px-4 py-3">ប្រភេទតេស្ត</th>
+                  <th class="px-4 py-3">លទ្ធផល</th>
+                  <th class="px-4 py-3">តម្លៃធម្មតា</th>
+                  <th class="px-4 py-3">ស្ថានភាព</th>
+                  <th class="px-4 py-3 text-right">សកម្មភាព</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${list.map(l => `
+                  <tr class="hover:bg-slate-50/80">
+                    <td class="px-4 py-3 text-xs font-semibold text-teal-700">${l.id}</td>
+                    <td class="px-4 py-3 font-medium text-slate-800">${getPatient(l.patientId).name}</td>
+                    <td class="px-4 py-3 text-xs text-slate-700 font-medium">${l.testName}</td>
+                    <td class="px-4 py-3 text-xs font-bold text-slate-800">${l.result || '-'}</td>
+                    <td class="px-4 py-3 text-xs text-slate-500">${l.refRange}</td>
+                    <td class="px-4 py-3">${statusBadge(l.status)}</td>
+                    <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
+                      <button onclick="openLabResultModal('${l.id}')" class="px-2.5 py-1 text-[11px] bg-sky-50 text-sky-700 rounded-lg hover:bg-sky-100 font-semibold">បញ្ចូលលទ្ធផល</button>
+                      ${l.status === 'មានលទ្ធផល' ? `<button onclick="printLab('${l.id}')" class="p-1.5 rounded-lg text-teal-600 hover:bg-teal-50" title="បោះពុម្ព"><i data-lucide="printer" class="w-4 h-4"></i></button>` : ''}
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Custom Lab Test Catalog Cards -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-slate-800">បញ្ជីតេស្តមន្ទីរពិសោធន៍ដែលបានកំណត់</h3>
+              <button onclick="openCustomLabTestModal()" class="text-xs font-semibold text-teal-600 hover:underline">+ បន្ថែមតេស្តដោយខ្លួនឯង</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${state.labCatalog.map(t => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-bold text-slate-800">${t.name}</div>
+                    <div class="text-[11px] text-slate-500">${t.category} • ${t.sampleType}</div>
+                    <div class="text-[11px] text-teal-700 mt-0.5">ធម្មតា៖ ${t.refRange} (${t.unit})</div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-xs font-bold text-slate-700">${fmtUSD(t.price)}</div>
+                    <button onclick="openCustomLabTestModal('${t.id}')" class="text-[11px] text-amber-600 hover:underline mt-1">កែប្រែ</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openLabCatalogModal() {
+      openModal('គ្រប់គ្រងបញ្ជីតេស្តមន្ទីរពិសោធន៍ (Lab Test Catalog)', `
+        <div class="space-y-3 text-sm">
+          <div class="flex justify-between items-center">
+            <span class="text-xs text-slate-500">ចំនួនតេស្តសរុប៖ <b>${state.labCatalog.length}</b></span>
+            <button onclick="openCustomLabTestModal()" class="px-3 py-1.5 bg-teal-600 text-white text-xs font-semibold rounded-xl">+ បន្ថែមតេស្តថ្មី</button>
+          </div>
+          <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+            ${state.labCatalog.map(t => `
+              <div class="p-3 bg-white flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-xs font-bold text-slate-800">${t.name} <span class="text-teal-600">(${fmtUSD(t.price)})</span></div>
+                  <div class="text-[11px] text-slate-500">ក្រុម៖ ${t.category} • សំណាក៖ ${t.sampleType} • ឯកតា៖ ${t.unit}</div>
+                  <div class="text-[11px] text-slate-600">កម្រិតធម្មតា៖ <b>${t.refRange}</b></div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="openCustomLabTestModal('${t.id}')" class="px-2.5 py-1 text-xs bg-amber-50 text-amber-700 rounded-lg hover:bg-amber-100">កែប្រែ</button>
+                  <button onclick="deleteLabCatalogTest('${t.id}')" class="px-2.5 py-1 text-xs bg-rose-50 text-rose-700 rounded-lg hover:bg-rose-100">លុប</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `, '', 'max-w-3xl');
+    }
+
+    function openCustomLabTestModal(editId = null) {
+      const t = editId ? state.labCatalog.find(x => x.id === editId) : { name: '', category: 'គីមីឈាម', sampleType: 'ឈាម (Serum)', unit: 'mg/dL', refRange: '', price: 8 };
+      openModal(editId ? 'កែប្រែតេស្តមន្ទីរពិសោធន៍' : 'បន្ថែមតេស្តមន្ទីរពិសោធន៍ថ្មី', `
+        <form id="lab-catalog-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ឈ្មោះតេស្ត (ខ្មែរ / English) *</label>
+            <input name="name" required value="${t.name}" placeholder="ឧ. តេស្តជំងឺគ្រុនឈាម (Dengue NS1/IgG/IgM)..." class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ប្រភេទ / ក្រុមតេស្ត</label>
+            <input name="category" value="${t.category}" placeholder="ឧ. វិទ្យាឈាម, គីមីឈាម, ភាពស៊ាំ..." class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ប្រភេទសំណាក (Sample Type)</label>
+            <input name="sampleType" value="${t.sampleType}" placeholder="ឧ. ឈាម, ទឹកនោម, លាមក..." class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ឯកតា (Unit)</label>
+            <input name="unit" value="${t.unit}" placeholder="ឧ. mg/dL, U/L, IU/mL..." class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">តម្លៃតេស្ត ($)</label>
+            <input name="price" type="number" step="0.5" min="0" required value="${t.price}" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">កម្រិតតម្លៃធម្មតា (Normal Reference Range) *</label>
+            <input name="refRange" required value="${t.refRange}" placeholder="ឧ. Negative ឬ 70 - 110 mg/dL..." class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+          </div>
+        </form>
+      `, `
+        <button onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">បោះបង់</button>
+        <button onclick="saveCustomLabTest('${editId || ''}')" class="px-4 py-2 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl">រក្សាទុកតេស្ត</button>
+      `);
+    }
+
+    function saveCustomLabTest(editId) {
+      const f = document.getElementById('lab-catalog-form');
+      if (!f.reportValidity()) return;
+      const d = Object.fromEntries(new FormData(f).entries());
+      const payload = {
+        name: d.name.trim(),
+        category: d.category.trim() || 'ទូទៅ',
+        sampleType: d.sampleType.trim() || 'សំណាកទូទៅ',
+        unit: d.unit.trim() || '-',
+        refRange: d.refRange.trim(),
+        price: Number(d.price || 0),
+      };
+      if (editId) {
+        const idx = state.labCatalog.findIndex(x => x.id === editId);
+        state.labCatalog[idx] = { ...state.labCatalog[idx], ...payload };
+        toast('បានកែប្រែតេស្តក្នុងបញ្ជីជោគជ័យ');
+      } else {
+        state.labCatalog.push({ id: genId('TEST', state.labCatalog), ...payload });
+        toast('បានបន្ថែមតេស្តថ្មីចូលបញ្ជីជោគជ័យ');
+      }
+      saveState();
+      closeModal();
+      renderPage();
+    }
+
+    function deleteLabCatalogTest(id) {
+      state.labCatalog = state.labCatalog.filter(t => t.id !== id);
+      saveState();
+      openLabCatalogModal();
+      renderPage();
+      toast('បានលុបតេស្តចេញពីបញ្ជី', 'info');
+    }
+
+    function openLabOrderModal() {
+      openModal('បង្កើតសំណើមន្ទីរពិសោធន៍ថ្មី', `
+        <form id="lab-form" class="space-y-3 text-sm">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">អ្នកជម្ងឺ</label>
+            <select name="patientId" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+              ${state.patients.map(p => `<option value="${p.id}">${p.id} - ${p.name}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold text-slate-600">ជ្រើសរើសប្រភេទតេស្តពីបញ្ជី</label>
+              <button type="button" onclick="closeModal();openCustomLabTestModal()" class="text-[11px] font-semibold text-teal-600 hover:underline">+ បន្ថែមតេស្តថ្មី</button>
+            </div>
+            <select name="testId" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+              ${state.labCatalog.map(t => `<option value="${t.id}">${t.name} — ${fmtUSD(t.price)} (${t.refRange})</option>`).join('')}
+            </select>
+          </div>
+        </form>
+      `, `
+        <button onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">បោះបង់</button>
+        <button onclick="saveLabOrder()" class="px-4 py-2 text-xs font-semibold text-white bg-teal-600 rounded-xl">បង្កើត</button>
+      `);
+    }
+
+    function saveLabOrder() {
+      const d = Object.fromEntries(new FormData(document.getElementById('lab-form')).entries());
+      const testObj = state.labCatalog.find(t => t.id === d.testId) || state.labCatalog[0];
+      state.labOrders.unshift({
+        id: genId('LAB', state.labOrders),
+        testId: testObj ? testObj.id : '',
+        patientId: d.patientId,
+        testName: testObj ? testObj.name : 'តេស្តទូទៅ',
+        orderDate: TODAY,
+        status: 'រង់ចាំយកសំណាក',
+        result: '',
+        refRange: testObj ? testObj.refRange : 'តាមស្តង់ដារ',
+        note: '',
+        price: testObj ? testObj.price : 8,
+      });
+      saveState();
+      toast('បានបង្កើតសំណើមន្ទីរពិសោធន៍');
+      closeModal();
+      renderPage();
+    }
+
+    function openLabResultModal(id) {
+      const l = state.labOrders.find(x => x.id === id);
+      openModal(`បញ្ចូលលទ្ធផល — ${l.testName}`, `
+        <form id="lab-res-form" class="space-y-3 text-sm">
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">លទ្ធផលតេស្ត *</label><input name="result" value="${l.result}" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">កម្រិតតម្លៃធម្មតា</label><input name="refRange" value="${l.refRange}" class="w-full px-3 py-2 border border-slate-200 rounded-xl" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">កំណត់ចំណាំ</label><input name="note" value="${l.note}" class="w-full px-3 py-2 border border-slate-200 rounded-xl" /></div>
+        </form>
+      `, `
+        <button onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">បោះបង់</button>
+        <button onclick="saveLabResult('${id}')" class="px-4 py-2 text-xs font-semibold text-white bg-teal-600 rounded-xl">រក្សាទុកលទ្ធផល</button>
+      `);
+    }
+
+    function saveLabResult(id) {
+      const f = document.getElementById('lab-res-form');
+      if (!f.reportValidity()) return;
+      const d = Object.fromEntries(new FormData(f).entries());
+      const l = state.labOrders.find(x => x.id === id);
+      l.result = d.result;
+      if (d.refRange) l.refRange = d.refRange;
+      l.note = d.note;
+      l.status = 'មានលទ្ធផល';
+      saveState();
+      toast('បានរក្សាទុកលទ្ធផលមន្ទីរពិសោធន៍');
+      closeModal();
+      renderPage();
+    }
+
+    function printLab(id) {
+      const l = state.labOrders.find(x => x.id === id);
+      const p = getPatient(l.patientId);
+      printHTML(`
+        <div style="font-family: 'Kantumruy Pro', sans-serif; max-width: 700px; margin: auto;">
+          <h2 style="text-align:center; color:#0d9488;">របាយការណ៍លទ្ធផលមន្ទីរពិសោធន៍</h2>
+          <p style="font-size:13px;"><b>អ្នកជម្ងឺ៖</b> ${p.name} (${p.id}) | <b>កាលបរិច្ឆេទ៖</b> ${l.orderDate}</p>
+          <table style="width:100%; border-collapse:collapse; font-size:13px;">
+            <tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1; padding:8px; text-align:left;">ឈ្មោះតេស្ត</th><th style="border:1px solid #cbd5e1; padding:8px;">លទ្ធផល</th><th style="border:1px solid #cbd5e1; padding:8px;">តម្លៃធម្មតា</th></tr>
+            <tr><td style="border:1px solid #cbd5e1; padding:8px;">${l.testName}</td><td style="border:1px solid #cbd5e1; padding:8px; text-align:center; font-weight:bold;">${l.result}</td><td style="border:1px solid #cbd5e1; padding:8px; text-align:center;">${l.refRange}</td></tr>
+          </table>
+          ${l.note ? `<p style="font-size:12px; margin-top:10px;"><b>កំណត់ចំណាំ៖</b> ${l.note}</p>` : ''}
+        </div>
+      `);
+    }
+
+    // ---------------- 7. PHARMACY ----------------
+    function renderPharmacy() {
+      const pendingRx = state.treatments.filter(t => !t.dispensed && t.prescription.length > 0);
+      const q = state.searchQuery;
+      const meds = state.inventory.filter(i => i.category === 'ឱសថ' && (!q || i.name.toLowerCase().includes(q)));
+      return `
+        <div class="space-y-6 animate-fade">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <i data-lucide="clipboard-list" class="w-4 h-4 text-amber-500"></i> វេជ្ជបញ្ជារង់ចាំបើកថ្នាំ (${pendingRx.length})
+              </h2>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openDosageFormsModal()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl flex items-center gap-1.5">
+                  <i data-lucide="layers" class="w-4 h-4 text-teal-600"></i> គ្រប់គ្រងទម្រង់ឱសថ
+                </button>
+                <button onclick="openAddMedicineModal()" class="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5">
+                  <i data-lucide="pill" class="w-4 h-4"></i> + បន្ថែមឱសថថ្មី
+                </button>
+              </div>
+            </div>
+            <div class="space-y-3">
+              ${pendingRx.map(t => `
+                <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-100 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div class="text-sm font-bold text-slate-800">${getPatient(t.patientId).name} <span class="text-xs font-normal text-slate-500">(${t.id})</span></div>
+                    <div class="text-xs text-slate-600 mt-1">${t.prescription.map(rx => `${rx.name} × <b>${rx.qty}</b>`).join(' • ')}</div>
+                  </div>
+                  <button onclick="dispenseRx('${t.id}')" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl shadow-xs">បើកថ្នាំ (Dispense)</button>
+                </div>
+              `).join('') || '<p class="text-xs text-slate-500">មិនមានវេជ្ជបញ្ជារង់ចាំទេ</p>'}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-x-auto">
+            <div class="p-4 border-b border-slate-100 font-bold text-sm text-slate-800">បញ្ជីឱសថក្នុងឱសថស្ថាន</div>
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                <tr>
+                  <th class="px-4 py-3">ឈ្មោះថ្នាំ</th>
+                  <th class="px-4 py-3">ទម្រង់</th>
+                  <th class="px-4 py-3">តម្លៃលក់</th>
+                  <th class="px-4 py-3">បរិមាណនៅសល់</th>
+                  <th class="px-4 py-3">ថ្ងៃផុតកំណត់</th>
+                  <th class="px-4 py-3">កម្រិតប្រើប្រាស់</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${meds.map(m => `
+                  <tr class="hover:bg-slate-50/80">
+                    <td class="px-4 py-3 font-medium text-slate-800">${m.name}</td>
+                    <td class="px-4 py-3 text-xs text-slate-500">${m.dosageForm || 'គ្រាប់ថ្នាំ'}</td>
+                    <td class="px-4 py-3 text-xs font-bold text-teal-700">${fmtUSD(m.sellPrice)}</td>
+                    <td class="px-4 py-3">${badge(`${m.qty} ${m.unit}`, isLowStock(m) ? 'rose' : 'emerald')}</td>
+                    <td class="px-4 py-3 text-xs text-slate-500">${m.expiry}</td>
+                    <td class="px-4 py-3 text-xs text-slate-600">${m.dosage}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openDosageFormsModal() {
+      openModal('គ្រប់គ្រងទម្រង់ឱសថ (Dosage Forms)', `
+        <div class="space-y-4 text-sm">
+          <div class="flex gap-2">
+            <input id="new-dosage-form" placeholder="បន្ថែមទម្រង់ឱសថថ្មី (ឧ. ថ្នាំបន្តក់ភ្នែក)..." class="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-xs" />
+            <button onclick="addDosageForm()" class="px-4 py-2 bg-teal-600 text-white text-xs font-semibold rounded-xl">+ បន្ថែម</button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${state.adminConfig.dosageForms.map((df, idx) => `
+              <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 text-xs text-slate-700 font-medium">
+                ${df}
+                ${state.adminConfig.dosageForms.length > 1 ? `<button onclick="removeDosageForm(${idx})" class="text-rose-500">×</button>` : ''}
+              </span>
+            `).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    function addDosageForm() {
+      const inp = document.getElementById('new-dosage-form');
+      const v = inp.value.trim();
+      if (!v) return;
+      if (!state.adminConfig.dosageForms.includes(v)) {
+        state.adminConfig.dosageForms.push(v);
+        saveState();
+      }
+      inp.value = '';
+      openDosageFormsModal();
+      toast('បានបន្ថែមទម្រង់ឱសថ');
+    }
+
+    function removeDosageForm(idx) {
+      state.adminConfig.dosageForms.splice(idx, 1);
+      saveState();
+      openDosageFormsModal();
+    }
+
+    function openAddMedicineModal() {
+      openModal('បន្ថែមឱសថថ្មីចូលឱសថស្ថាន និងស្តុក', `
+        <form id="med-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">ឈ្មោះឱសថ *</label><input name="name" required placeholder="ឧ. Ibuprofen 400mg..." class="w-full px-3 py-2 border border-slate-200 rounded-xl" /></div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ទម្រង់ឱសថ</label>
+            <select name="dosageForm" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+              ${state.adminConfig.dosageForms.map(df => `<option>${df}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ឯកតា</label>
+            <select name="unit" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+              ${state.adminConfig.inventoryUnits.map(u => `<option>${u}</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">ចំនួនចាប់ផ្តើម</label><input name="qty" type="number" value="50" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">តម្លៃលក់ ($)</label><input name="sellPrice" type="number" step="0.05" value="1.50" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">ថ្ងៃផុតកំណត់</label><input name="expiry" type="date" value="2028-06-01" class="w-full px-3 py-2 border border-slate-200 rounded-xl" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">កម្រិតប្រើប្រាស់</label><input name="dosage" value="១គ្រាប់ ក្រោយបាយ" class="w-full px-3 py-2 border border-slate-200 rounded-xl" /></div>
+        </form>
+      `, `
+        <button onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">បោះបង់</button>
+        <button onclick="saveMedicine()" class="px-4 py-2 text-xs font-semibold text-white bg-teal-600 rounded-xl">រក្សាទុក</button>
+      `);
+    }
+
+    function saveMedicine() {
+      const f = document.getElementById('med-form');
+      if (!f.reportValidity()) return;
+      const d = Object.fromEntries(new FormData(f).entries());
+      state.inventory.unshift({
+        id: genId('INV', state.inventory),
+        name: d.name.trim(),
+        category: 'ឱសថ',
+        dosageForm: d.dosageForm,
+        unit: d.unit,
+        qty: Number(d.qty),
+        minQty: 15,
+        buyPrice: Number(d.sellPrice) * 0.6,
+        sellPrice: Number(d.sellPrice),
+        expiry: d.expiry,
+        dosage: d.dosage,
+      });
+      saveState();
+      toast('បានបន្ថែមឱសថថ្មីជោគជ័យ');
+      closeModal();
+      renderPage();
+    }
+
+    function dispenseRx(trId) {
+      const t = state.treatments.find(x => x.id === trId);
+      if (!t || t.dispensed) return;
+      t.prescription.forEach(rx => {
+        const item = state.inventory.find(i => i.id === rx.itemId);
+        if (item) {
+          item.qty = Math.max(0, item.qty - rx.qty);
+          state.stockLogs.unshift({ id: genId('LOG', state.stockLogs), itemId: item.id, type: 'នាំចេញ', qty: rx.qty, date: TODAY, note: `បើកថ្នាំ ${t.id}` });
+        }
+      });
+      t.dispensed = true;
+      saveState();
+      toast('បានបើកថ្នាំ និងកាត់ចេញពីស្តុករួចរាល់');
+      renderPage();
+    }
+
+    // ---------------- 8. INVENTORY / STOCK ----------------
+    function renderInventory() {
+      const cf = state.filters.inventoryCategory;
+      const q = state.searchQuery;
+      const list = state.inventory.filter(i => {
+        const matchQ = !q || i.name.toLowerCase().includes(q) || i.category.toLowerCase().includes(q);
+        const matchC = cf === 'ទាំងអស់' || i.category === cf;
+        return matchQ && matchC;
+      });
+      return `
+        <div class="space-y-4 animate-fade">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <select onchange="state.filters.inventoryCategory=this.value;saveState();renderPage()" class="px-3 py-2 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl">
+              <option value="ទាំងអស់" ${cf==='ទាំងអស់'?'selected':''}>ប្រភេទ៖ ទាំងអស់</option>
+              ${state.adminConfig.inventoryCategories.map(c => `<option ${cf===c?'selected':''}>${c}</option>`).join('')}
+            </select>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openInventoryAdminModal()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition">
+                <i data-lucide="tags" class="w-4 h-4 text-teal-600"></i> គ្រប់គ្រងប្រភេទ និងឯកតាស្តុក
+              </button>
+              <button onclick="openStockItemModal()" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl flex items-center gap-2">
+                <i data-lucide="plus" class="w-4 h-4"></i> បន្ថែមទំនិញថ្មី
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                <tr>
+                  <th class="px-4 py-3">ឈ្មោះទំនិញ</th>
+                  <th class="px-4 py-3">ប្រភេទ</th>
+                  <th class="px-4 py-3">បរិមាណ</th>
+                  <th class="px-4 py-3">ថ្ងៃផុតកំណត់</th>
+                  <th class="px-4 py-3">ស្ថានភាព</th>
+                  <th class="px-4 py-3 text-right">នាំចូល / នាំចេញ</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${list.map(i => `
+                  <tr class="hover:bg-slate-50/80">
+                    <td class="px-4 py-3 font-medium text-slate-800">${i.name}</td>
+                    <td class="px-4 py-3 text-xs text-slate-600">${i.category}</td>
+                    <td class="px-4 py-3 font-bold text-slate-800">${i.qty} <span class="text-xs font-normal text-slate-500">${i.unit}</span></td>
+                    <td class="px-4 py-3 text-xs text-slate-500">${i.expiry}</td>
+                    <td class="px-4 py-3 space-x-1">
+                      ${isLowStock(i) ? badge('ជិតអស់ពីស្តុក', 'rose') : badge('គ្រប់គ្រាន់', 'emerald')}
+                      ${isExpiringSoon(i.expiry) ? badge('ជិតផុតកំណត់', 'amber') : ''}
+                    </td>
+                    <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
+                      <button onclick="adjustStock('${i.id}', 1)" class="px-2.5 py-1 text-[11px] bg-emerald-50 text-emerald-700 rounded-lg hover:bg-emerald-100 font-semibold">+ នាំចូល</button>
+                      <button onclick="adjustStock('${i.id}', -1)" class="px-2.5 py-1 text-[11px] bg-rose-50 text-rose-700 rounded-lg hover:bg-rose-100 font-semibold">- នាំចេញ</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openInventoryAdminModal() {
+      openModal('គ្រប់គ្រងប្រភេទ និងឯកតាស្តុក', `
+        <div class="space-y-5 text-sm">
+          <div>
+            <h4 class="text-xs font-bold text-slate-700 mb-2">ប្រភេទទំនិញក្នុងស្តុក (Stock Categories)</h4>
+            <div class="flex gap-2 mb-2">
+              <input id="new-inv-cat" placeholder="បន្ថែមប្រភេទថ្មី (ឧ. សម្ភារៈធ្មេញ)..." class="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-xs" />
+              <button onclick="addInventoryCategory()" class="px-3.5 py-2 bg-teal-600 text-white text-xs font-semibold rounded-xl">+ បន្ថែម</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${state.adminConfig.inventoryCategories.map((c, idx) => `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-slate-100 text-slate-700">
+                  ${c}
+                  ${state.adminConfig.inventoryCategories.length > 1 ? `<button onclick="removeInventoryCategory(${idx})" class="text-rose-500">×</button>` : ''}
+                </span>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100">
+            <h4 class="text-xs font-bold text-slate-700 mb-2">ឯកតារាប់ចំនួន (Stock Units)</h4>
+            <div class="flex gap-2 mb-2">
+              <input id="new-inv-unit" placeholder="បន្ថែមឯកតាថ្មី (ឧ. កេស, លីត្រ)..." class="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-xs" />
+              <button onclick="addInventoryUnit()" class="px-3.5 py-2 bg-sky-600 text-white text-xs font-semibold rounded-xl">+ បន្ថែម</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${state.adminConfig.inventoryUnits.map((u, idx) => `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-sky-50 text-sky-800 border border-sky-100">
+                  ${u}
+                  ${state.adminConfig.inventoryUnits.length > 1 ? `<button onclick="removeInventoryUnit(${idx})" class="text-rose-500">×</button>` : ''}
+                </span>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function addInventoryCategory() {
+      const inp = document.getElementById('new-inv-cat');
+      const v = inp.value.trim();
+      if (!v) return;
+      if (!state.adminConfig.inventoryCategories.includes(v)) {
+        state.adminConfig.inventoryCategories.push(v);
+        saveState();
+      }
+      inp.value = '';
+      openInventoryAdminModal();
+      renderPage();
+      toast('បានបន្ថែមប្រភេទស្តុក');
+    }
+
+    function removeInventoryCategory(idx) {
+      state.adminConfig.inventoryCategories.splice(idx, 1);
+      saveState();
+      openInventoryAdminModal();
+      renderPage();
+    }
+
+    function addInventoryUnit() {
+      const inp = document.getElementById('new-inv-unit');
+      const v = inp.value.trim();
+      if (!v) return;
+      if (!state.adminConfig.inventoryUnits.includes(v)) {
+        state.adminConfig.inventoryUnits.push(v);
+        saveState();
+      }
+      inp.value = '';
+      openInventoryAdminModal();
+      toast('បានបន្ថែមឯកតាស្តុក');
+    }
+
+    function removeInventoryUnit(idx) {
+      state.adminConfig.inventoryUnits.splice(idx, 1);
+      saveState();
+      openInventoryAdminModal();
+    }
+
+    function openStockItemModal() {
+      openModal('បន្ថែមទំនិញថ្មីចូលស្តុក', `
+        <form id="inv-item-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">ឈ្មោះទំនិញ *</label><input name="name" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" /></div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ប្រភេទ</label>
+            <select name="category" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+              ${state.adminConfig.inventoryCategories.map(c => `<option>${c}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ឯកតា</label>
+            <select name="unit" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+              ${state.adminConfig.inventoryUnits.map(u => `<option>${u}</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">ចំនួន *</label><input name="qty" type="number" value="50" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">ថ្ងៃផុតកំណត់</label><input name="expiry" type="date" value="2028-01-01" class="w-full px-3 py-2 border border-slate-200 rounded-xl" /></div>
+        </form>
+      `, `
+        <button onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">បោះបង់</button>
+        <button onclick="saveStockItem()" class="px-4 py-2 text-xs font-semibold text-white bg-teal-600 rounded-xl">រក្សាទុក</button>
+      `);
+    }
+
+    function saveStockItem() {
+      const f = document.getElementById('inv-item-form');
+      if (!f.reportValidity()) return;
+      const d = Object.fromEntries(new FormData(f).entries());
+      state.inventory.unshift({
+        id: genId('INV', state.inventory),
+        name: d.name.trim(), category: d.category, unit: d.unit,
+        qty: Number(d.qty), minQty: 15, buyPrice: 1, sellPrice: 2,
+        expiry: d.expiry, dosage: 'តាមវេជ្ជបញ្ជា'
+      });
+      saveState();
+      toast('បានបន្ថែមទំនិញចូលស្តុកជោគជ័យ');
+      closeModal();
+      renderPage();
+    }
+
+    function adjustStock(id, dir) {
+      const item = state.inventory.find(i => i.id === id);
+      if (!item) return;
+      const delta = 10 * dir;
+      item.qty = Math.max(0, item.qty + delta);
+      saveState();
+      toast(dir > 0 ? `បាននាំចូល ${item.name} +10 ${item.unit}` : `បាននាំចេញ ${item.name} -10 ${item.unit}`);
+      renderPage();
+    }
+
+    // =========================================================================
+    // 6. BOOTSTRAP APP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const info = NAV_ITEMS.find(i => i.id === state.currentPage) || NAV_ITEMS[0];
+      document.getElementById('page-title').textContent = info.label;
+      document.getElementById('page-subtitle').textContent = info.subtitle;
+      renderNav();
+      applySidebarCollapse();
+      renderPage();
+    });
+  </script>
+</body>
+</html>
